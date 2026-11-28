@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Adapted from ELI_Legal: install.sh @ 3b05ccd88f. Edited for ELI Creation Station; scripts/sync_reused.py --check says when the original changes.
 # Install ELI Creation Station from this source tree, for the current user, on Linux or macOS.
-# It needs Python 3.10 or newer. Use this when there is no packaged installer for your system.
+# It needs Python 3.11 or newer. Use this when there is no packaged installer for your system.
 #
 #   ./install.sh                 install (or upgrade) into ~/.local/opt/eli-creation-src
 #   ./install.sh --prefix DIR    install somewhere else
@@ -44,8 +44,8 @@ if [ "$MODE" = "uninstall" ]; then
 fi
 
 PY="${PYTHON:-python3}"
-"$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null \
-  || { echo "Python 3.10 or newer is needed (found: $("$PY" --version 2>&1 || echo none)). Set PYTHON=/path/to/python." >&2; exit 1; }
+"$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null \
+  || { echo "Python 3.11 or newer is needed (found: $("$PY" --version 2>&1 || echo none)). Set PYTHON=/path/to/python." >&2; exit 1; }
 if [ -e "$PREFIX" ] && [ ! -f "$PREFIX/$MARK" ]; then echo "$PREFIX exists and was not created by this installer; choose another --prefix" >&2; exit 1; fi
 mkdir -p "$PREFIX" "$BIN" "$DATA"
 : > "$PREFIX/$MARK"

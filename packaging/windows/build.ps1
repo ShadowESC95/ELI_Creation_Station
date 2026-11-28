@@ -3,7 +3,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
 #
-# Needs Python 3.10 or newer and Inno Setup 6 (https://jrsoftware.org/isinfo.php). To sign the
+# Needs Python 3.11 or newer and Inno Setup 6 (https://jrsoftware.org/isinfo.php). To sign the
 # programs and the installer, set ELI_CREATION_SIGN_CMD to a command taking the file as its last
 # argument (for example a signtool invocation); unsigned builds trigger a SmartScreen warning.
 $ErrorActionPreference = "Stop"

@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "requirements.lock.txt"
 PYPROJECT = ROOT / "pyproject.toml"
 EXTRAS = ("all", "gguf", "build", "dev")
-OLDEST_PYTHON = "3.10"
+OLDEST_PYTHON = "3.11"
 HEADER = """\
 # The exact versions Creation Station is built, tested and installed with, on every system and
 # Python it supports. Made by: python scripts/lock_dependencies.py (never by hand).

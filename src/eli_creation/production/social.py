@@ -12,7 +12,7 @@ import os
 import tempfile
 import uuid
 from dataclasses import asdict, dataclass, field, fields
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -116,7 +116,7 @@ class Calendar:
 
     def ics(self, path: Path) -> Path:
         """The plan as an iCalendar file (one event per post)."""
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
         lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ELI//Creation Station//EN"]
         for item in self.all():
             when = item.day.replace("-", "") + "T" + item.time.replace(":", "") + "00"

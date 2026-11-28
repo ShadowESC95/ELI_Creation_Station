@@ -9,9 +9,7 @@ cffi==2.1.1 ; platform_python_implementation != 'PyPy'
     # via cryptography
 colorama==0.4.6 ; sys_platform == 'win32'
     # via pytest
-coverage==7.16.2 ; python_full_version < '3.11'
-    # via pytest-cov
-coverage==7.17.5 ; python_full_version >= '3.11'
+coverage==7.17.5
     # via pytest-cov
 cryptography==50.0.2
     # via eli-sdk
@@ -19,8 +17,6 @@ diskcache==5.6.3
     # via llama-cpp-python
 eli-sdk==1.3.0
     # via eli-creation (pyproject.toml)
-exceptiongroup==1.3.2 ; python_full_version < '3.11'
-    # via pytest
 iniconfig==2.3.1
     # via pytest
 jinja2==3.1.6
@@ -41,11 +37,7 @@ mypy-extensions==1.2.0
     # via
     #   librt
     #   mypy
-numpy==2.2.6 ; python_full_version < '3.11'
-    # via
-    #   eli-creation (pyproject.toml)
-    #   llama-cpp-python
-numpy==2.4.6 ; python_full_version == '3.11.*'
+numpy==2.4.6 ; python_full_version < '3.12'
     # via
     #   eli-creation (pyproject.toml)
     #   llama-cpp-python
@@ -62,9 +54,7 @@ pathspec==1.1.1
     # via mypy
 pefile==2024.8.26 ; sys_platform == 'win32'
     # via pyinstaller
-pillow==12.3.0 ; python_full_version < '3.11'
-    # via eli-creation (pyproject.toml)
-pillow==13.0.0 ; python_full_version >= '3.11'
+pillow==13.0.0
     # via eli-creation (pyproject.toml)
 pluggy==1.7.0
     # via
@@ -72,9 +62,7 @@ pluggy==1.7.0
     #   pytest-cov
 psutil==7.2.2
     # via eli-creation (pyproject.toml)
-pycparser==3.11 ; python_full_version < '3.11' and implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
-    # via cffi
-pycparser==3.12 ; python_full_version >= '3.11' and implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
+pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
 pygments==2.21.0
     # via pytest
@@ -112,14 +100,7 @@ shiboken6==6.11.3 ; python_full_version < '3.12'
     #   pyside6-essentials
 shiboken6==6.12.0 ; python_full_version >= '3.12'
     # via pyside6-essentials
-tomli==2.5.0 ; python_full_version < '3.11'
-    # via
-    #   coverage
-    #   mypy
-    #   pytest
 typing-extensions==4.16.0
     # via
-    #   cryptography
-    #   exceptiongroup
     #   llama-cpp-python
     #   mypy

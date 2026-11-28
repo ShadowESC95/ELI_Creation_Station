@@ -26,6 +26,7 @@ from __future__ import annotations
 import os
 import sys
 from dataclasses import dataclass
+from datetime import UTC
 from pathlib import Path
 from typing import Any
 
@@ -144,12 +145,12 @@ class Standing:
 
 
 def _days_left(lic: License) -> int:
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     if not lic.expires_at:
         return 0
     ends = datetime.fromisoformat(str(lic.expires_at).replace("Z", "+00:00"))
-    seconds = int((ends - datetime.now(timezone.utc)).total_seconds())
+    seconds = int((ends - datetime.now(UTC)).total_seconds())
     return max(0, -(-seconds // 86400))
 
 

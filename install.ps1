@@ -1,6 +1,6 @@
 # Adapted from ELI_Legal: install.ps1 @ 3b05ccd88f. Edited for ELI Creation Station; scripts/sync_reused.py --check says when the original changes.
 # Install ELI Creation Station from this source tree, for the current user, on Windows.
-# It needs Python 3.10 or newer. Use this when you do not have the packaged setup program.
+# It needs Python 3.11 or newer. Use this when you do not have the packaged setup program.
 #
 #   powershell -ExecutionPolicy Bypass -File install.ps1              install or upgrade
 #   powershell -ExecutionPolicy Bypass -File install.ps1 -NoModels    leave out llama.cpp, which runs GGUF model files in process
@@ -23,8 +23,8 @@ if ($Uninstall) {
 }
 
 $Py = if ($env:PYTHON) { $env:PYTHON } else { "python" }
-& $Py -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"
-if ($LASTEXITCODE -ne 0) { throw "Python 3.10 or newer is needed. Install it from python.org, or set PYTHON to its path." }
+& $Py -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)"
+if ($LASTEXITCODE -ne 0) { throw "Python 3.11 or newer is needed. Install it from python.org, or set PYTHON to its path." }
 if ((Test-Path $Prefix) -and -not (Test-Path $Mark)) { throw "$Prefix exists and was not created by this installer; choose another -Prefix" }
 New-Item -ItemType Directory -Force -Path $Prefix, $Data | Out-Null
 New-Item -ItemType File -Force -Path $Mark | Out-Null

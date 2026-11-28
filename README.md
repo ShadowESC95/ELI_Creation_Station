@@ -94,7 +94,7 @@ removes the key here; tell the seller, who frees its seat. Buy at https://geteli
 ## Run it
 
 From a release: download the file for your system, check it against `SHA256SUMS`, install, start
-**ELI Creation Station**. From source (Python 3.10 or newer):
+**ELI Creation Station**. From source (Python 3.11 or newer):
 
 ```bash
 ./install.sh                    # Linux, macOS: a private environment, launchers, a menu entry
