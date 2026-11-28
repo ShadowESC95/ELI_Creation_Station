@@ -235,9 +235,9 @@
     "from": "ELI_Legal",
     "src": "src/eli_legal/adapters/eli_v3/compat.py",
     "mode": "copy",
-    "commit": "2abede02bc",
-    "source_sha256": "9eaecb94c05bdad23fbce216136c94857ff1e37c13b6adc9c3dea924843f79cc",
-    "dest_sha256": "c82364f49aefcc33d06402a8c7b49b8d299d7e00823e7f36cb9d114bebcfb27e"
+    "commit": "95a7b48515",
+    "source_sha256": "b9c9fd9f667fa8aa5f7217a43db9efdda67bc8304718234c5a37a9b62ccdd875",
+    "dest_sha256": "134fa259aeec8dd367ef4bafb8e833b4696eae3e1554d7e7ee12ef8561fa7cd1"
   },
   "src/eli_creation/adapters/eli_v3/inference.py": {
     "from": "ELI_Legal",

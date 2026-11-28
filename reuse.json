@@ -301,6 +301,11 @@
           "src/eli_creation/adapters/eli_v3/compat.py",
           [
             {
+              "old": "        # what ELI Creation Station may give ELI v3 to know: its own working preferences, opt-in (preferences.py)\n        \"eli.bundles.shared_memory\",\n",
+              "new": "",
+              "why": "Creation Station tells ELI v3 what it makes over ELI v3's own server (eli_share.py), never inside ELI v3's process"
+            },
+            {
               "old": "        \"eli.cognition.gguf_inference\",\n        \"eli.core.netguard\",\n        \"eli.tools.registry.capability_registry\",",
               "new": "        \"eli.cognition.gguf_inference\",\n        \"eli.core.netguard\",\n        \"eli.tools.registry.capability_registry\",\n        # Creation Station also reads the machine, the licence products, and ELI's own eyes,\n        # attention and world, so ELI in the studio is the same ELI, not a second mind.\n        \"eli.core.hardware_profile\",\n        \"eli.licensing.products\",\n        \"eli.perception.os_controller\",\n        \"eli.perception.screen_analysis\",\n        \"eli.perception.vision\",\n        \"eli.perception.conversation\",\n        \"eli.planning.attention_queue\",\n        \"eli.planning.insight_synthesis\",\n        \"eli.world.games\",\n        \"eli.world.building\",",
               "why": "the ELI v3 modules Creation Station may use when ELI v3 hosts it"
