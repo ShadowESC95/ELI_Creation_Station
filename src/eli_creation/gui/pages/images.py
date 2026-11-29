@@ -24,6 +24,7 @@ from eli_creation.gui import components as ui
 from eli_creation.gui import design, icons, imaging
 from eli_creation.gui.gallery import Tile, manifest_of
 from eli_creation.gui.pages.base import PromptHistory, StudioPage, new_seed, scrolled
+from eli_creation.gui.widgets import FlowLayout
 
 if TYPE_CHECKING:
     from eli_creation.gui.main_window import MainWindow
@@ -32,6 +33,24 @@ ASPECTS = [("1:1", "square", 1.0), ("2:3", "portrait", 2 / 3), ("3:2", "landscap
            ("16:9", "wide", 16 / 9), ("9:16", "story", 9 / 16)]
 STYLES = [("Auto", "auto"), ("Cinematic", "cinematic"), ("Neon", "neon"), ("Minimal", "minimal"),
           ("Luxury", "luxury"), ("Fantasy", "fantasy"), ("Balanced", "balanced")]
+# What kind of picture, its colours and how carefully a model works on it: the choices ELI v3's
+# Image Studio offered, which both of Creation Station's image engines take.
+KINDS = (("Any", "auto"), ("Landscape", "landscape"), ("Poster", "poster"), ("Abstract", "abstract"),
+         ("Emblem", "emblem"), ("Product", "product"), ("City", "cityscape"), ("Space", "space"))
+QUALITY = (("Draft", "draft"), ("Balanced", "balanced"), ("Best", "best"))
+
+
+def colour_choices() -> tuple[list[tuple[str, str]], dict[str, str]]:
+    """The renderer's palettes as choices, each with its main colour as a dot."""
+    from eli_creation.engines.image_engine import visual_core as core
+
+    options, dots = [("Any", "auto")], {}
+    for key, palette in core.PALETTES.items():
+        options.append((key.replace("_", " ").capitalize(), key))
+        dots[key] = QColor(*palette.primary).name()
+    return options, dots
+
+
 # What each style's preview shows: a subject that style suits, so the previews differ at a glance.
 STYLE_SUBJECTS = {
     "auto": "an astronaut resting in a garden of glowing flowers",
@@ -225,6 +244,9 @@ class ImagesPage(StudioPage):
         seed_row.addWidget(self.seed)
         seed_row.addWidget(self.dice)
         seed_row.addWidget(self.lock)
+        self.quality = ui.Segmented(list(QUALITY), str(shell.recall("images_quality", "balanced")),
+                                    accent=self.accent)
+        self.quality.changed.connect(lambda v: shell.remember("images_quality", v))
         settings = QHBoxLayout()
         settings.setSpacing(22)
         settings.addWidget(ui.Field("Shape", self.aspect))
@@ -234,23 +256,42 @@ class ImagesPage(StudioPage):
 
         # the styles
         self.styles: dict[str, StyleCard] = {}
-        style_row = QHBoxLayout()
-        style_row.setSpacing(10)
+        # the cards wrap onto the next line: in one row they made the page wider than the window
+        # beside ELI's panel, and Create was cut off at its right edge
+        style_row = QWidget()
+        style_flow = FlowLayout(style_row, 10)
+        style_flow.setContentsMargins(0, 0, 0, 0)
+        policy = style_row.sizePolicy()
+        policy.setHeightForWidth(True)
+        style_row.setSizePolicy(policy)
         chosen = str(shell.recall("images_style", "auto"))
         for label, key in STYLES:
             card = StyleCard(label, key, self.accent)
             card.setChecked(key == chosen)
             card.clicked.connect(lambda _c=False, k=key: self._style(k))
             self.styles[key] = card
-            style_row.addWidget(card)
+            style_flow.addWidget(card)
             if self.previews.path(key).is_file():
                 card.set_image(self.previews.path(key))
-        style_row.addStretch(1)
 
         self.negative = QLineEdit()
         self.negative.setPlaceholderText("What the image must not have: text, watermarks, extra hands…")
         leave_out = ui.Section("Leave out", opened=False)
         leave_out.add(self.negative)
+
+        self.kind = ui.ChipGroup(list(KINDS), chosen=[str(shell.recall("images_kind", "auto"))],
+                                 accent=self.accent)
+        self.kind.changed.connect(lambda: shell.remember("images_kind", self.kind.value()))
+        options, dots = colour_choices()
+        self.colours = ui.ChipGroup(options, chosen=[str(shell.recall("images_palette", "auto"))], dots=dots,
+                                    accent=self.accent)
+        self.colours.changed.connect(lambda: shell.remember("images_palette", self.colours.value()))
+        look = ui.Section("Kind, colours and quality", opened=False)
+        quality_row = QHBoxLayout()
+        quality_row.addWidget(self.quality)
+        quality_row.addStretch(1)
+        look.add(ui.Field("Kind of picture", self.kind), ui.Field("Colours", self.colours),
+                 ui.Field("Quality (an image model's care: Draft is quicker, Best finer)", quality_row))
 
         builder = ui.Section("Build the prompt", opened=False)
         for title, words in BUILDER:
@@ -263,7 +304,9 @@ class ImagesPage(StudioPage):
 
         composer = ui.Card(padding=20, spacing=12)
         composer.add(self.prompt, tools, self._ideas_holder, builder, ui.hairline(), settings,
-                     ui.Field("Style", style_row), leave_out, self.reason)
+                     ui.Field("Style", style_row), look, leave_out, self.reason)
+        self.engines.changed.connect(lambda _id: self._quality_follows_engine())
+        self._quality_follows_engine()
 
         body = QWidget()
         lay = QVBoxLayout(body)
@@ -291,7 +334,9 @@ class ImagesPage(StudioPage):
             self.seed.setValue(new_seed())
         self._used_seed = self.seed.value()
         return {"prompt": prompt, "negative": self.negative.text().strip(), "aspect": self.aspect.value(),
-                "count": self.count.value(), "seed": self.seed.value(), "style": self._chosen_style()}
+                "count": self.count.value(), "seed": self.seed.value(), "style": self._chosen_style(),
+                "kind": self.kind.value() or "auto", "palette": self.colours.value() or "auto",
+                "quality": self.quality.value() or "balanced"}
 
     _used_seed = -1
 
@@ -309,6 +354,13 @@ class ImagesPage(StudioPage):
         for k, card in self.styles.items():
             card.setChecked(k == key)
         self.shell.remember("images_style", key)
+
+    def _quality_follows_engine(self) -> None:
+        """Quality is how many steps an image model takes; the procedural renderer has none."""
+        model = self.engines.current == "images.diffusion"
+        self.quality.setEnabled(model)
+        self.quality.setToolTip("Draft is quicker, Best takes longer for finer detail" if model else
+                                "Quality is for an image model; the procedural renderer always draws the same way")
 
     def _locked(self) -> None:
         on = self.lock.isChecked()
@@ -445,7 +497,11 @@ class ImagesPage(StudioPage):
                 self._locked()
             if req.get("style") in self.styles:
                 self._style(str(req["style"]))
-            self.shell.toast("Its seed and style are set: change the prompt and create.", "good")
+            if req.get("kind") in self.kind.chips:
+                self.kind.set_value(str(req["kind"]))
+            if req.get("palette") in self.colours.chips:
+                self.colours.set_value(str(req["palette"]))
+            self.shell.toast("Its seed, style, kind and colours are set: change the prompt and create.", "good")
             return
         super().act(name, tile)
 

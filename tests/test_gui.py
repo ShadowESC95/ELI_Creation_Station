@@ -410,3 +410,42 @@ def test_with_eli_v3_running_the_panel_is_elis_own_conversation(window, app, mon
     finally:
         server.shutdown()
         eli_link.forget()
+
+
+def test_images_takes_eli_v3s_kinds_colours_and_quality(window, app):
+    """ELI v3's Image Studio chose the kind of picture, its colours and how carefully a model works on
+    it; the engines here took the first two already, and the page did not offer them."""
+    from eli_creation.gui.pages.images import KINDS, colour_choices
+
+    page = window.pages["images"]
+    window.go("images")
+    page.prompt.setPlainText("a lighthouse on a cliff at dusk")
+    page.kind.set_value("poster")
+    page.colours.set_value("neon_noir")
+    page.quality.set_value("best")
+    request = page.request()
+    assert (request["kind"], request["palette"], request["quality"]) == ("poster", "neon_noir", "best")
+    assert [k for _n, k in KINDS][0] == "auto" and "neon_noir" in dict((k, n) for n, k in colour_choices()[0])
+    assert all(c.startswith("#") for c in colour_choices()[1].values()), "each colour choice shows its colour"
+    page.engines.current = "images.procedural"
+    page._quality_follows_engine()
+    assert not page.quality.isEnabled(), "the procedural renderer has no steps to choose"
+
+
+def test_the_procedural_renderer_draws_the_kind_and_colours_chosen(window, app, monkeypatch):
+    from eli_creation.engines.image_engine import service
+
+    seen = []
+    real = service.ImageEngine.generate_images
+
+    def spy(self, request):
+        seen.append((request.intent, request.palette))
+        return real(self, request)
+
+    monkeypatch.setattr(service.ImageEngine, "generate_images", spy)
+    page = window.pages["images"]
+    window.go("images")
+    page.kind.set_value("emblem")
+    page.colours.set_value("golden_storm")
+    make_images(window, app, "a fox crest", count=1)
+    assert ("emblem", "golden_storm") in seen

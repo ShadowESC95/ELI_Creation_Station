@@ -50,7 +50,8 @@ class ProceduralImages(Engine):
         result = ImageEngine().generate_images(JobRequest(
             prompt=str(r.get("prompt", "")), negative_prompt=str(r.get("negative", "")),
             count=max(1, min(8, int(r.get("count", 2)))), width=width, height=height,
-            seed=int(r.get("seed", 77)), style=str(r.get("style", "auto")), backend="procedural"))
+            seed=int(r.get("seed", 77)), style=str(r.get("style", "auto")), backend="procedural",
+            intent=str(r.get("kind", "auto") or "auto"), palette=str(r.get("palette", "auto") or "auto")))
         if result.status != "complete":
             raise RuntimeError(result.error or "the image engine did not finish")
         folder = studio.library.folder("image", r.get("project", ""))
@@ -60,6 +61,7 @@ class ProceduralImages(Engine):
             man = manifests.build(kind="image", engine=self.id, models=[],
                                   request={"seed": artifact.metadata.get("spec", {}).get("seed"),
                                            "size": [width, height], "style": r.get("style", "auto"),
+                                           "kind": r.get("kind", "auto"), "palette": r.get("palette", "auto"),
                                            "score": artifact.score},
                                   digital_source_type=manifests.ALGORITHMIC, project=r.get("project", ""))
             with Image.open(artifact.path) as im:
@@ -92,12 +94,17 @@ class DiffusionImages(Engine):
                 "prompt": str(r.get("prompt", "")), "negative": str(r.get("negative", "")),
                 "width": width, "height": height, "seed": int(r.get("seed", 77)),
                 "count": max(1, min(4, int(r.get("count", 1)))), "steps": int(r.get("steps", 0) or 0),
+                "quality": str(r.get("quality", "balanced")), "style": str(r.get("style", "auto")),
+                "kind": str(r.get("kind", "auto")), "palette": str(r.get("palette", "auto")),
                 "out_dir": str(out_dir)})
         folder = studio.library.folder("image", r.get("project", ""))
         for n, source in enumerate(paths or []):
             target = folder / f"{slug(r.get('prompt', 'image'))}-{job.id}-{n}.png"
             man = manifests.build(kind="image", engine=self.id, models=[spec.to_dict()],
-                                  request={"seed": int(r.get("seed", 77)) + n, "size": [width, height]},
+                                  request={"seed": int(r.get("seed", 77)) + n, "size": [width, height],
+                                           "style": r.get("style", "auto"), "kind": r.get("kind", "auto"),
+                                           "palette": r.get("palette", "auto"),
+                                           "quality": r.get("quality", "balanced")},
                                   digital_source_type=manifests.TRAINED, project=r.get("project", ""))
             with Image.open(source) as im:
                 marking.save_marked(im.copy(), target, man, visible_label=studio.settings.visible_ai_label)

@@ -38,6 +38,7 @@ class DiffusersImage:
         if not core.weights_present(str(folder)):
             raise FileNotFoundError(f"no model weights in {folder}")
         self.backend = core.DiffusionBackend(str(folder), _torch_device(device))
+        self.default_steps = int(self.backend.steps)
         torch = getattr(self.backend, "torch", None)
         used = 0
         if torch is not None and _torch_device(device) == "cuda":
@@ -52,16 +53,22 @@ class DiffusersImage:
         out_dir = Path(args["out_dir"])
         out_dir.mkdir(parents=True, exist_ok=True)
         prompt, seed = str(args.get("prompt", "")), int(args.get("seed", 77))
-        if args.get("steps"):
-            self.backend.steps = int(args["steps"])
+        # Each job's steps are its own: a job's steps were kept on the loaded model, so one quick job
+        # made every later one quick too.
+        self.backend.steps = steps_for(self.default_steps, args.get("steps"), args.get("quality"))
+        chosen = {k: str(args.get(k) or "auto") for k in ("style", "kind", "palette")}
         paths = []
         for n in range(max(1, int(args.get("count", 1)))):
+            # what the person chose, where they chose it; what the prompt suggests otherwise
+            palette = (core.PALETTES[chosen["palette"]] if chosen["palette"] in core.PALETTES
+                       else core.choose_palette(prompt, seed + n))
             spec = core.SceneSpec(
                 prompt=prompt, negative_prompt=str(args.get("negative", "")),
-                scene_type=core.infer_scene_type(prompt), style=core.infer_style(prompt),
+                scene_type=chosen["kind"] if chosen["kind"] != "auto" else core.infer_scene_type(prompt),
+                style=chosen["style"] if chosen["style"] != "auto" else core.infer_style(prompt),
                 title=core.title_from_prompt(prompt), width=int(args.get("width", 1024)),
                 height=int(args.get("height", 1024)), seed=seed + n, variant=n, supersample=1,
-                palette=core.choose_palette(prompt, seed + n), project_tags=[], output_format="png")
+                palette=palette, project_tags=[], output_format="png")
             path = out_dir / f"image-{n}.png"
             self.backend.generate(spec).save(path)
             paths.append(str(path))
@@ -69,3 +76,15 @@ class DiffusersImage:
 
     def unload(self) -> None:
         self.backend = None
+
+
+# Quality, as a share of the model's own steps: a model's default is what it was made for (a turbo
+# model takes 4, a full one 30 or more), so a fixed number would be wrong for one or the other.
+QUALITY = {"draft": 0.5, "balanced": 1.0, "best": 1.6}
+
+
+def steps_for(default: int, steps: Any = None, quality: Any = None) -> int:
+    """The steps for one job: the number asked for, else the model's own scaled by the quality."""
+    if steps:
+        return max(1, int(steps))
+    return max(1, round(int(default) * QUALITY.get(str(quality or "balanced"), 1.0)))
