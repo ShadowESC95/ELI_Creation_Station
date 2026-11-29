@@ -103,6 +103,9 @@ eli-creation selftest           # an image, an edit and an animatic; the ledger 
 eli-creation hardware           # this machine, its tier, what each feature needs
 ```
 
+On an Intel Mac, `install.sh` needs Homebrew (https://brew.sh): cryptography publishes no ready-made
+build for Intel Macs, so the installer compiles it, with Rust and OpenSSL from Homebrew.
+
 For development: `python -m venv .venv && .venv/bin/pip install -e ".[dev,all]"` (eli-sdk is
 private: `scripts/fetch_eli_sdk.py`), then `pytest`, `ruff check src tests`, `mypy`.
 

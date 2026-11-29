@@ -233,7 +233,14 @@
         ],
         [
           "src/eli_legal/security/supply_chain.py",
-          "src/eli_creation/security/supply_chain.py"
+          "src/eli_creation/security/supply_chain.py",
+          [
+            {
+              "old": "REPORT_URL = \"https://github.com/ShadowESC95/ELI_Legal/security/advisories/new\"",
+              "new": "REPORT_URL = \"https://github.com/ShadowESC95/ELI_Creation_Station/security/advisories/new\"",
+              "why": "a weakness in Creation Station is reported to Creation Station's own advisories (SECURITY.md), not ELI Legal's"
+            }
+          ]
         ],
         [
           "scripts/fetch_gpu_pack.py",

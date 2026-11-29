@@ -11,7 +11,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python: ["3.11", "3.12"]
+        # the oldest Python Creation Station runs on, the one its releases bundle, and the newest
+        python: ["3.11", "3.12", "3.14"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -53,13 +54,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macos-15-intel: cryptography has no build for Intel Macs, and the installer compiles it
+        os: [ubuntu-latest, macos-latest, macos-15-intel, windows-latest]
+        # what the releases bundle, and the newest a user may have installed (Ubuntu 26.04, Homebrew)
+        python: ["3.12", "3.14"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "${{ matrix.python }}"
       - name: eli-sdk, from its private release
         run: python scripts/fetch_eli_sdk.py "${{ runner.temp }}/wheels"
         env:

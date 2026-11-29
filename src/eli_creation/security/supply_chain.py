@@ -23,7 +23,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-REPORT_URL = "https://github.com/ShadowESC95/ELI_Legal/security/advisories/new"
+REPORT_URL = "https://github.com/ShadowESC95/ELI_Creation_Station/security/advisories/new"
 REPORTING = (
     f"Report a security weakness privately: {REPORT_URL} (see SECURITY.md). An actively "
     "exploited vulnerability is notified within 24 hours, as the Cyber Resilience Act requires."
