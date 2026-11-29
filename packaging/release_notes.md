@@ -1,7 +1,7 @@
 <!-- Adapted from ELI_Legal: packaging/release_notes.md @ 3b05ccd88f. Edited for ELI Creation Station; scripts/sync_reused.py --check says when the original changes. -->
 ELI Creation Station: platform content, images, video, games and code, made on this machine, with ELI beside you on the project.
 
-**@TAG@: Pillow 13.** Pictures are read and written with Pillow 13, which fixes CVE-2026-128066; a source install now needs Python 3.11 or newer, as Pillow 13 does (the installers carry their own Python and are unaffected). Everything in 0.3.2 is here: ELI's panel answering as ELI itself, the graphics card on any machine through the Vulkan pack, current cryptography on Intel Macs, every package at an exact version, and a licence or the trial for every copy.
+**@TAG@: Images gains ELI v3's Image Studio choices.** The kind of picture (landscape, poster, emblem, product, city, space…), its colours (Violet dusk, Neon noir, Golden storm…) and, with an image model, its quality: Draft is quicker, Best finer, a share of the model's own steps. An image model now draws the style, kind and colours you choose, and one job's steps are no longer every later job's. The style cards wrap instead of widening the page past the window. Python 3.14 is tested, and the installers from the source on 3.12 and 3.14 on every system, an Intel Mac included, where the installer now compiles cryptography with Rust and OpenSSL from Homebrew. Security reports go to Creation Station's own advisories.
 
 ## Which file
 
