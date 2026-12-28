@@ -27,7 +27,7 @@ sense (an installer, a wheel) is a third meaning; this document calls those inst
 | Frozen build | PyInstaller, one folder, two programs (`eli-legal`, `eli-legal-gui`); Qt kept as replaceable files (LGPL) | the same (`eli-creation`, `eli-creation-gui`) | Godot export templates, plus a Rust desktop helper |
 | Linux | AppImage, `.run`, `.deb`, `.tar.gz`, built on Ubuntu 22.04 (glibc 2.35+) | the same | AppImage and `.tar.gz`, built on Ubuntu 24.04 (glibc 2.39+) |
 | Windows | Inno Setup `setup.exe` | the same, its own AppId | `.zip` |
-| macOS | a `.dmg` for each of Intel and Apple silicon | the same | one universal `.zip` |
+| macOS | a `.dmg` for each of Intel (macOS 13.5 or newer) and Apple silicon (14 or newer) | the same | one universal `.zip` |
 | Names | `ELI_Legal-<v>-linux-x86_64.AppImage` | `ELI_Creation_Station-<v>-linux-x86_64.AppImage` | `ELI_VR-<v>-x86_64.AppImage` (no `linux-`) |
 | Checksums | `SHA256SUMS` | the same | `SHA256SUMS.txt` |
 | Supply chain | CycloneDX SBOM + pip-audit gate with written exceptions | the same | none |

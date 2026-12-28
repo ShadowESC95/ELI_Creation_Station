@@ -70,16 +70,22 @@ pyinstaller==6.22.3
     # via eli-creation (pyproject.toml)
 pyinstaller-hooks-contrib==2026.10
     # via pyinstaller
-pyside6-addons==6.11.3 ; python_full_version < '3.12'
-    # via eli-creation (pyproject.toml)
-pyside6-addons==6.12.0 ; python_full_version >= '3.12'
-    # via eli-creation (pyproject.toml)
-pyside6-essentials==6.11.3 ; python_full_version < '3.12'
+pyside6-addons==6.11.3 ; python_full_version < '3.12' or (platform_machine == 'x86_64' and sys_platform == 'darwin')
     # via
+    #   -r scripts/lock_dependencies.py (HOLD)
+    #   eli-creation (pyproject.toml)
+pyside6-addons==6.12.0 ; (python_full_version >= '3.12' and platform_machine != 'x86_64') or (python_full_version >= '3.12' and sys_platform != 'darwin')
+    # via
+    #   -r scripts/lock_dependencies.py (HOLD)
+    #   eli-creation (pyproject.toml)
+pyside6-essentials==6.11.3 ; python_full_version < '3.12' or (platform_machine == 'x86_64' and sys_platform == 'darwin')
+    # via
+    #   -r scripts/lock_dependencies.py (HOLD)
     #   eli-creation (pyproject.toml)
     #   pyside6-addons
-pyside6-essentials==6.12.0 ; python_full_version >= '3.12'
+pyside6-essentials==6.12.0 ; (python_full_version >= '3.12' and platform_machine != 'x86_64') or (python_full_version >= '3.12' and sys_platform != 'darwin')
     # via
+    #   -r scripts/lock_dependencies.py (HOLD)
     #   eli-creation (pyproject.toml)
     #   pyside6-addons
 pytest==9.2.0
@@ -94,12 +100,15 @@ ruff==0.17.6
     # via eli-creation (pyproject.toml)
 setuptools==84.2.1
     # via pyinstaller
-shiboken6==6.11.3 ; python_full_version < '3.12'
+shiboken6==6.11.3 ; python_full_version < '3.12' or (platform_machine == 'x86_64' and sys_platform == 'darwin')
     # via
+    #   -r scripts/lock_dependencies.py (HOLD)
     #   pyside6-addons
     #   pyside6-essentials
-shiboken6==6.12.0 ; python_full_version >= '3.12'
-    # via pyside6-essentials
+shiboken6==6.12.0 ; (python_full_version >= '3.12' and platform_machine != 'x86_64') or (python_full_version >= '3.12' and sys_platform != 'darwin')
+    # via
+    #   -r scripts/lock_dependencies.py (HOLD)
+    #   pyside6-essentials
 typing-extensions==4.16.0
     # via
     #   llama-cpp-python
