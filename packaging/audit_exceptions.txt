@@ -2,3 +2,4 @@
 # One per line: <vulnerability id>  <why it does not affect ELI Creation Station as shipped>
 # Review every entry at each release; remove it as soon as a fixed version exists.
 PYSEC-2026-2447  diskcache (no fixed version) is imported only by llama.cpp for its optional prompt cache, which ELI Creation Station never enables (no LlamaDiskCache or set_cache anywhere); an attacker would first need write access to the user's own cache folder
+CVE-2026-137940  pillow (no fixed version) can be crashed only through ImageMath's integer divide and modulo, and ELI Creation Station never imports ImageMath
