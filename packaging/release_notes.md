@@ -1,7 +1,7 @@
 <!-- Adapted from ELI_Legal: packaging/release_notes.md @ 3b05ccd88f. Edited for ELI Creation Station; scripts/sync_reused.py --check says when the original changes. -->
 ELI Creation Station: platform content, images, video, games and code, made on this machine, with ELI beside you on the project.
 
-**@TAG@: Images gains ELI v3's Image Studio choices.** The kind of picture (landscape, poster, emblem, product, city, space…), its colours (Violet dusk, Neon noir, Golden storm…) and, with an image model, its quality: Draft is quicker, Best finer, a share of the model's own steps. An image model now draws the style, kind and colours you choose, and one job's steps are no longer every later job's. The style cards wrap instead of widening the page past the window. Python 3.14 is tested, and the installers from the source on 3.12 and 3.14 on every system, an Intel Mac included, where the installer now compiles cryptography with Rust and OpenSSL from Homebrew. Security reports go to Creation Station's own advisories.
+**@TAG@: the Mac apps open on the Macs they are for.** They were built for the build machine's own macOS 15, and an older Mac refused them. They are now built for macOS 14 on Apple silicon and macOS 13.5 on Intel, an older Mac is told so in plain words, and a release is published only once macOS has opened the finished download on both kinds of Mac.
 
 ## Which file
 
