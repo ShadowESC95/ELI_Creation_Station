@@ -158,3 +158,18 @@ def test_nothing_shipped_is_under_a_licence_that_stops_its_sale(qt):
     project = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text()
     for forbidden in ('"av', "x264", "pyav", "ffmpeg-python", "imageio-ffmpeg"):
         assert forbidden not in project, forbidden
+
+
+def test_a_speech_program_from_homebrew_is_found_by_an_app_opened_from_the_finder(tmp_path):
+    """The Finder gives an app a PATH without Homebrew's folder, where Piper and espeak-ng are."""
+    import os
+
+    from eli_creation.paths import find_program, program_folders
+
+    name = "a_voice_only_homebrew_has"
+    program = tmp_path / (name + (".cmd" if os.name == "nt" else ""))
+    program.write_text("#!/bin/sh\n")
+    program.chmod(0o755)
+    assert find_program(name) is None
+    assert Path(find_program(name, [str(tmp_path)]) or "").stem == name
+    assert "/opt/homebrew/bin" in program_folders("darwin")

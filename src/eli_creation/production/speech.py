@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from eli_creation import eli_link
+from eli_creation.paths import find_program
 
 
 @dataclass(frozen=True)
@@ -39,7 +40,7 @@ class Voice:
 
 
 def piper_program() -> str:
-    return os.environ.get("ELI_CREATION_PIPER") or shutil.which("piper") or ""
+    return os.environ.get("ELI_CREATION_PIPER") or find_program("piper") or ""
 
 
 def piper_voice_folders() -> list[Path]:
@@ -86,7 +87,7 @@ def _system_voices() -> list[Voice]:
         return voices[:24]
     if os.name == "nt":
         return [Voice("system:default", "Windows voice", "system", "en")]
-    engine = shutil.which("espeak-ng") or shutil.which("espeak")
+    engine = find_program("espeak-ng") or find_program("espeak")
     if engine:
         return [Voice(f"system:{code}", label, "system", code) for code, label in (
             ("en-us", "American English"), ("en-gb", "British English"), ("en-gb-scotland", "Scottish English"),
@@ -179,7 +180,7 @@ def _system(text: str, name: str, target: Path, speed: float) -> Path:
                   f"$s.SetOutputToWaveFile('{target}'); $s.Speak([Console]::In.ReadToEnd()); $s.Dispose()")
         _run(["powershell", "-NoProfile", "-Command", script], text)
         return target
-    engine = shutil.which("espeak-ng") or shutil.which("espeak")
+    engine = find_program("espeak-ng") or find_program("espeak")
     if not engine:
         raise RuntimeError("no speech engine on this computer: install espeak-ng, or Piper, or start ELI v3")
     _run([engine, "-v", name or "en-us", "-s", str(int(165 * speed)), "-w", str(target), "--stdin"], text)

@@ -371,9 +371,9 @@
     "from": "ELI_Legal",
     "src": "src/eli_legal/adapters/local/ocr.py",
     "mode": "copy",
-    "commit": "2abede02bc",
-    "source_sha256": "4f37f1d58c244310a0f6bd9c48316af772a8197ee886dd73996214e81dcdf152",
-    "dest_sha256": "86423f7416543f0072c557375ee6b2e5d24375496f8843857e15a90620cd647e"
+    "commit": "4b88cb3bc7",
+    "source_sha256": "1e3603c68212e09023f3fe61cf9a279b236884c40efca9e7d960b9ae87295112",
+    "dest_sha256": "f8c71a6ac80531d2107e69b650f4ec0c39075abf05e4fa858d242434854cd169"
   },
   "src/eli_creation/bundle.py": {
     "from": "ELI_Legal",
@@ -707,9 +707,9 @@
     "from": "ELI_Legal",
     "src": "src/eli_legal/paths.py",
     "mode": "copy",
-    "commit": "2abede02bc",
-    "source_sha256": "ddf33fbde004780585b72cdad70ae8c2b5438a3b06eca4e7225ea69a05592a26",
-    "dest_sha256": "fd0514ddf5b10d91fd1a11808e6758be0dbd01f0de9154fb5dbd62e5a3514059"
+    "commit": "4b88cb3bc7",
+    "source_sha256": "6fe084250b2b666d56f0d813eff5a340b7e2a101590da2d2a37c28884ab6e932",
+    "dest_sha256": "fc62d5a02e639a4449a910e5f76a9283a5062f87c507ddfc57ec7b10e67a1ffb"
   },
   "src/eli_creation/persistence/__init__.py": {
     "from": "ELI_Legal",

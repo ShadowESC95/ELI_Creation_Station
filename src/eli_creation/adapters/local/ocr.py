@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/adapters/local/ocr.py @ 2abede02bc. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/adapters/local/ocr.py @ 4b88cb3bc7. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """Reading a page that is only an image: OCR, on this machine.
 
 A PDF page with no text layer (a scan, a photographed exhibit) is rendered to an image by
@@ -15,12 +15,13 @@ guessed: the page is reported unread and the run holds on it.
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+from eli_creation.paths import find_program
 
 TIMEOUT = 120
 
@@ -42,14 +43,14 @@ class TesseractOcr:
 
     @classmethod
     def find(cls, setting: str = "auto", language: str = "eng") -> TesseractOcr:
-        """``auto``: the programs on the PATH. ``off``: none. Otherwise the path to tesseract."""
+        """``auto``: the installed programs. ``off``: none. Otherwise the path to tesseract."""
         value = (setting or "auto").strip()
         if value.lower() in ("off", "none", ""):
             return cls(None, None, language)
-        tesseract = shutil.which("tesseract") if value.lower() == "auto" else value
-        if tesseract and not Path(tesseract).exists() and not shutil.which(tesseract):
-            tesseract = None
-        return cls(tesseract, shutil.which("pdftoppm"), language)
+        tesseract = find_program("tesseract") if value.lower() == "auto" else value
+        if tesseract and not Path(tesseract).exists():
+            tesseract = find_program(tesseract)
+        return cls(tesseract, find_program("pdftoppm"), language)
 
     @property
     def available(self) -> bool:
