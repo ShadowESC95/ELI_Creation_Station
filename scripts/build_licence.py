@@ -35,7 +35,7 @@ licence to use it. The Licensor is named in the agreement.
 Third-party components and models keep their own licences, which this notice does not change. See
 THIRD_PARTY_NOTICES.md and docs/MODELS.md.
 
-Licensing and purchasing: ShadowESC95 <jaybridgeman0095@gmail.com>
+Licensing and purchasing: ShadowESC95 <clearbuild.tech@proton.me>
 
 These are the same terms ELI v3 ships (ELI v3 {commit}), reproduced so that ELI Creation Station
 carries its own. Where the agreement names a file (the tier supplements in docs/eula/,

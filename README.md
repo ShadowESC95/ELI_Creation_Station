@@ -131,4 +131,4 @@ screen analysis and the attention queue. From ELI VR: the release privacy gate. 
 | [RELEASE.md](RELEASE.md) | Cutting a release |
 | [SECURITY.md](SECURITY.md) | Reporting a vulnerability |
 
-ShadowESC95 · jaybridgeman0095@gmail.com
+ShadowESC95 · clearbuild.tech@proton.me
