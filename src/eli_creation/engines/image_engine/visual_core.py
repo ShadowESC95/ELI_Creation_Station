@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/tools/image_engine/image_engine/visual_core.py @ 8b35366641. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/tools/image_engine/image_engine/visual_core.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Iterable, Literal
+from typing import Any, Callable, Iterable
 
 from eli_creation.engines.image_paths import image_outputs_dir, image_logs_dir
 try:
@@ -29,17 +29,12 @@ except ImportError:
 
 Color = tuple[int, int, int]
 RGBA = tuple[int, int, int, int]
-SceneName = Literal["auto", "landscape", "poster", "abstract", "emblem", "product", "cityscape", "space"]
 
 try:
     RESAMPLE = Image.Resampling.LANCZOS
 except AttributeError:  # pragma: no cover
     RESAMPLE = Image.LANCZOS
 
-
-# -----------------------------------------------------------------------------
-# Paths and logging
-# -----------------------------------------------------------------------------
 
 def package_root() -> Path:
     """Return the image-engine tool root.
@@ -78,10 +73,6 @@ def configure_logging(log_dir: Path, verbose: bool = False) -> None:
         force=True,
     )
 
-
-# -----------------------------------------------------------------------------
-# General helpers
-# -----------------------------------------------------------------------------
 
 def clamp(x: float | int, lo: int = 0, hi: int = 255) -> int:
     return int(max(lo, min(hi, x)))
@@ -168,10 +159,6 @@ def get_font(size: int, bold: bool = False) -> ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
-# -----------------------------------------------------------------------------
-# Palette system
-# -----------------------------------------------------------------------------
-
 @dataclass(frozen=True)
 class Palette:
     name: str
@@ -181,9 +168,6 @@ class Palette:
     accent: Color
     light: Color
     warm: Color
-
-    def as_list(self) -> list[Color]:
-        return [self.dark, self.mid, self.primary, self.accent, self.light, self.warm]
 
 
 PALETTES: dict[str, Palette] = {
@@ -239,10 +223,6 @@ def choose_palette(text: str, seed: int, preferred: str = "auto", project_colors
     names = sorted(PALETTES)
     return PALETTES[names[abs(seed) % len(names)]]
 
-
-# -----------------------------------------------------------------------------
-# Project scan
-# -----------------------------------------------------------------------------
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 TEXT_EXTS = {".txt", ".md", ".json", ".csv", ".yaml", ".yml", ".toml"}
@@ -328,10 +308,6 @@ def analyze_project_folder(path: str | Path | None, *, max_files: int = 350, max
         files=files,
     )
 
-
-# -----------------------------------------------------------------------------
-# Scene model
-# -----------------------------------------------------------------------------
 
 @dataclass
 class SceneSpec:
@@ -419,10 +395,6 @@ class PromptInterpreter:
             output_format=args.format.lower(),
         )
 
-
-# -----------------------------------------------------------------------------
-# Noise and image helpers
-# -----------------------------------------------------------------------------
 
 def value_noise(width: int, height: int, cells_x: int, cells_y: int, seed: int) -> np.ndarray:
     rng = np.random.default_rng(seed)
@@ -618,10 +590,6 @@ def finish_image(ctx: RenderContext, img: Image.Image) -> Image.Image:
     return resize_final(img, ctx.out_w, ctx.out_h, ctx.ss)
 
 
-# -----------------------------------------------------------------------------
-# Procedural renderers
-# -----------------------------------------------------------------------------
-
 def render_landscape(ctx: RenderContext) -> Image.Image:
     w, h, p, rng, py = ctx.w, ctx.h, ctx.palette, ctx.rng, ctx.random
     horizon = int(h * rng.uniform(0.52, 0.62))
@@ -667,7 +635,6 @@ def render_landscape(ctx: RenderContext) -> Image.Image:
 
         img.alpha_composite(layer.filter(ImageFilter.GaussianBlur(ctx.scale(max(0.6, 2.8 - layer_idx)))))
 
-    # Reflection / foreground water.
     water_h = h - horizon
     reflection = img.crop((0, 0, w, horizon)).transpose(Image.FLIP_TOP_BOTTOM).resize((w, water_h), RESAMPLE)
     refl = np.asarray(reflection).astype(np.float32)
@@ -983,7 +950,7 @@ def render_poster(ctx: RenderContext) -> Image.Image:
 
 
 def render_emblem(ctx: RenderContext) -> Image.Image:
-    w, h, p, py = ctx.w, ctx.h, ctx.palette, ctx.random
+    w, h, p = ctx.w, ctx.h, ctx.palette
     img = vertical_gradient(w, h, darken(p.dark, 0.08), p.mid, p.dark, 0.5).convert("RGBA")
     draw = ImageDraw.Draw(img, "RGBA")
     cx, cy = w // 2, h // 2
@@ -1091,10 +1058,6 @@ def render_product(ctx: RenderContext) -> Image.Image:
     return finish_image(ctx, img)
 
 
-# -----------------------------------------------------------------------------
-# Backends
-# -----------------------------------------------------------------------------
-
 class ProceduralBackend:
     def generate(self, spec: SceneSpec) -> Image.Image:
         ctx = RenderContext(spec)
@@ -1129,7 +1092,6 @@ def weights_present(model: str) -> bool:
     return False
 
 
-# The VAE scale of the Stable Diffusion family, for a pipeline that does not say its own.
 _SD_VAE_SCALE = 8
 
 
@@ -1169,10 +1131,6 @@ class DiffusionBackend:
         dtype = torch.float16 if device == "cuda" else torch.float32
 
         self.pipe = DiffusionPipeline.from_pretrained(model, torch_dtype=dtype, use_safetensors=True)
-        # Low-VRAM path: SSD-1B (distilled SDXL) is ~5-6GB in fp16 — too tight to
-        # sit fully resident on an 8GB card. model_cpu_offload streams modules to
-        # GPU on demand (peak VRAM ~3-4GB) and VAE tiling keeps decode bounded.
-        # The caller is expected to have unloaded the chat LLM first (VRAM swap).
         if device == "cuda":
             try:
                 self.pipe.enable_model_cpu_offload()
@@ -1196,15 +1154,6 @@ class DiffusionBackend:
         packs = hasattr(self.pipe, "_pack_latents") or "flux" in type(self.pipe).__name__.lower()
         return factor * (2 if packs else 1)
 
-    def native_size(self) -> tuple[int, int] | None:
-        """The resolution the model was trained at (its UNet's sample size in latents, times the VAE's
-        scale), or None when the pipeline does not say."""
-        sample = getattr(getattr(getattr(self.pipe, "unet", None), "config", None), "sample_size", None)
-        factor = int(getattr(self.pipe, "vae_scale_factor", 0) or 0)
-        if isinstance(sample, int) and factor:
-            return sample * factor, sample * factor
-        return None
-
     def generate(self, spec: SceneSpec) -> Image.Image:
         generator = self.torch.Generator(device=self.device).manual_seed(spec.seed)
         prompt = f"{spec.prompt}, {spec.style} style, professional composition, rich lighting, coherent detail"
@@ -1220,7 +1169,6 @@ class DiffusionBackend:
             generator=generator,
         ).images[0].convert("RGB")
         if image.size != (spec.width, spec.height):
-            # made at the nearest size the model takes, given back at the size asked for
             image = image.resize((spec.width, spec.height), Image.Resampling.LANCZOS)
         return image
 
@@ -1238,10 +1186,6 @@ def build_backend(args: argparse.Namespace) -> ProceduralBackend | DiffusionBack
             logging.warning("Using procedural backend instead.")
     return ProceduralBackend()
 
-
-# -----------------------------------------------------------------------------
-# Output
-# -----------------------------------------------------------------------------
 
 def spec_to_jsonable(spec: SceneSpec) -> dict[str, Any]:
     data = asdict(spec)
@@ -1361,10 +1305,6 @@ def generate_batch(args: argparse.Namespace) -> list[Path]:
 
     return saved
 
-
-# -----------------------------------------------------------------------------
-# CLI
-# -----------------------------------------------------------------------------
 
 def load_preset(name_or_path: str) -> dict[str, Any]:
     if not name_or_path:

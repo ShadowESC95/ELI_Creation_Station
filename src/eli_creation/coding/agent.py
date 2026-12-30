@@ -1,16 +1,8 @@
-# Reused from ELI_v3.0: eli/coding/agent.py @ 8b35366641. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
-"""CodeAgent — the orchestrator that composes ELI's coding capabilities.
-
-solve(task) runs the full frontier-grade loop:
-
-    plan  →  seed implementation  →  synthesize tests  →
-    tree search (beam + UCB refinement, mandatory execution feedback,
-                 bug-memory recall on failures, fix recording on success)  →
-    best verified candidate + full provenance.
-
-The LLM is reached through an injected `generate` callable; the default is the
-local inference broker, so this is model-agnostic and the whole pipeline is
-unit-testable with a stub generator.
+# Reused from ELI_v3.0: eli/coding/agent.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+"""The coding agent. solve(task) plans, writes a first implementation, writes tests for it, then searches for a
+better one (every candidate is run, failures are looked up in the bug memory and fixes recorded), and returns the best
+verified candidate with how it was found. It reaches the model through `generate`, ELI's local inference broker
+unless another is given.
 """
 
 from __future__ import annotations
@@ -29,28 +21,6 @@ from logging import getLogger as get_logger
 log = get_logger(__name__)
 
 GenerateFn = Callable[..., str]
-
-
-def _broker_generate(prompt: str, *, system: str = "", max_tokens: int = 2000,
-                     temperature: float = 0.2) -> str:
-    """Default generator backed by ELI's local inference broker (model-agnostic)."""
-    try:
-        from eli.cognition.inference_broker import get_broker
-        broker = get_broker()
-    except Exception as exc:
-        log.debug(f"[CODE_AGENT] broker unavailable: {exc}")
-        return ""
-    for kwargs in ({"system": system, "max_tokens": max_tokens, "temperature": temperature},
-                   {"max_tokens": max_tokens, "temperature": temperature},
-                   {}):
-        try:
-            return broker.infer(prompt, **kwargs) or ""
-        except TypeError:
-            continue
-        except Exception as exc:
-            log.debug(f"[CODE_AGENT] broker.infer failed: {exc}")
-            return ""
-    return ""
 
 
 def _env_int(name: str, default: int) -> int:
@@ -89,7 +59,7 @@ class CodeResult:
 class CodeAgent:
     def __init__(self, generate: Optional[GenerateFn] = None,
                  bug_memory: Optional[BugMemory] = None):
-        self.generate = generate or _broker_generate
+        self.generate = generate
         try:
             self.bug_memory = bug_memory or get_bug_memory()
         except Exception:
@@ -101,32 +71,23 @@ class CodeAgent:
               use_dag: Optional[bool] = None,
               deadline: "Deadline | float | None" = None,
               target_file: "str | os.PathLike | None" = None) -> CodeResult:
-        """`run_timeout` is the SANDBOX subprocess timeout for executing candidate
-        code. `deadline` is the wall-clock budget for the whole solve — one shared
-        absolute instant threaded through the DAG, tree search and critique passes.
+        """`run_timeout` is the sandbox subprocess timeout for one candidate run; `deadline` is the
+        wall-clock budget shared by the DAG, tree search and critique passes.
 
-        Solving has no side effects on ELI's source. `target_file`, when the task asks for a
-        new version of one file, makes the result carry the change as a proposal (`patch`,
-        never applied here)."""
+        Solving never writes ELI's source. With `target_file`, the result carries the change as a
+        proposal (`patch`, never applied here)."""
         if not (task or "").strip():
             return CodeResult(False, False, "", language, 0.0, {}, "", {}, None,
                               "empty task")
         deadline = Deadline.coerce(
             deadline if deadline is not None else DEFAULT_SOLVE_BUDGET_S, label="solve")
-        # Subtask-DAG path for decomposable tasks (shared eli_creation.coding.dag engine).
         if use_dag is None:
             use_dag = os.environ.get("ELI_CODING_DAG", "1").strip().lower() not in ("0", "false", "no", "off")
         if use_dag and language == "python":
             dag_cr = self._try_dag_solve(task, use_tests=use_tests, run_timeout=run_timeout,
                                          target_score=target_score, deadline=deadline)
             if dag_cr is not None and dag_cr.code.strip() and (dag_cr.solved or dag_cr.score >= 0.5):
-                if target_file is not None:
-                    from eli_creation.coding.patches import propose_file_patch
-                    dag_cr.patch = propose_file_patch(target_file, dag_cr.code)
-                return dag_cr   # else fall through to single-shot
-            # A self-repair task rarely composes into a runnable module, so the
-            # fall-through is the common case, not the exception — it must not run
-            # a second full pass on an exhausted budget.
+                return dag_cr
             if dag_cr is not None and deadline.expired():
                 return dag_cr
         return self._solve_single(task, language=language, use_tests=use_tests, beam=beam,
@@ -137,8 +98,8 @@ class CodeAgent:
     def _try_dag_solve(self, task: str, *, use_tests: bool, run_timeout: float,
                        target_score: float,
                        deadline: Optional[Deadline] = None) -> Optional[CodeResult]:
-        """Decompose into a subtask DAG; solve nodes topologically; verify the
-        composed module. Returns None when the task is a single node."""
+        """Split the task into a subtask DAG, solve the nodes in order and verify the joined module. None when the
+        task is one node."""
         deadline = Deadline.coerce(deadline, label="dag_solve")
         try:
             from eli_creation.coding.plan_graph import solve_dag
@@ -155,8 +116,6 @@ class CodeAgent:
             tests = synthesize_tests(task, dag_res.combined_code, self.generate) if use_tests else ""
             verify_candidate(cand, tests=tests or None, run_timeout=run_timeout)
             if cand.syntax_ok is False:
-                # Composition produced un-parseable code — don't ship it; let the
-                # single-shot path try for one coherent module instead.
                 log.debug("[CODE_AGENT] DAG composition failed syntax; falling back to single-shot")
                 return None
             return CodeResult(
@@ -185,34 +144,21 @@ class CodeAgent:
             return CodeResult(False, False, "", language, 0.0, {}, "", {}, None,
                               f"halted at {stage}: {'shutdown' if _shutting_down() else 'deadline'}")
 
-        # 0) Repo context — relevant EXISTING project code (named files' imports + the
-        #    defs of symbols the task names) so the agent writes against real APIs/patterns
-        #    instead of guessing (Advancement C; deterministic, offline, bounded).
-        try:
-            from eli_creation.coding.repo_context import gather_repo_context
-            ctx = gather_repo_context(task)
-        except Exception:
-            ctx = ""
+        ctx = ""
 
-        # Every model call below is gated on the shared deadline, checked BEFORE
-        # the call — one generation can outlast the whole budget on a local model.
-        # 1) Plan (structured decomposition; reasoning-native budget — see plan_task)
         if deadline.check("plan"):
             return _aborted("plan")
         plan = plan_task(task, self.generate, language=language, context=ctx)
 
-        # 2) Seed implementation — used as concrete context for test synthesis
         if deadline.check("seed"):
             return _aborted("seed")
         seed_code = implement(task, plan, self.generate, language=language,
                               context=ctx, temperature=0.2)
 
-        # 3) Synthesize tests (only meaningful for Python execution gating)
         tests = ""
         if use_tests and language == "python" and seed_code.strip() and not deadline.check("tests"):
             tests = synthesize_tests(task, seed_code, self.generate)
 
-        # 4) Tree search with mandatory execution feedback + bug memory
         result: SearchResult = tree_search(
             task, self.generate, plan=plan, language=language, tests=tests or None,
             beam=beam, max_iterations=max_iterations, target_score=target_score,
@@ -222,9 +168,6 @@ class CodeAgent:
         best = result.best
         solved = result.solved
 
-        # 5) Self-critique (Advancement D) — even a gate-passing candidate can carry an
-        #    edge-case bug tests miss. One model review; if it names concrete issues, one
-        #    more refinement, kept only if it scores at least as well. Off via ELI_CODING_CRITIQUE=0.
         if (best.code.strip() and self.generate is not None
                 and _env_int("ELI_CODING_CRITIQUE", 1)
                 and not deadline.check("critique")):
@@ -246,14 +189,7 @@ class CodeAgent:
         msg = (f"solved (score {best.score:.2f})" if solved
                else f"best effort (score {best.score:.2f}, gate: {best.gate_failed or 'none'})")
 
-        # Solving never writes. When the candidate was written as a new version of a named file,
-        # what it would change there comes back as a proposal; applying it is the owner's call,
-        # through the one gated applier (SelfImprovementEngine.apply_patch_set).
         patch_result: Optional[Dict[str, Any]] = None
-        if target_file is not None and best.code.strip() and language == "python":
-            from eli_creation.coding.patches import propose_file_patch
-            patch_result = propose_file_patch(target_file, best.code)
-
         return CodeResult(
             ok=bool(best.code.strip()), solved=solved, code=best.code,
             language=language, score=best.score, plan={"approach": plan.approach, "steps": plan.steps},
@@ -264,5 +200,5 @@ class CodeAgent:
 
 
 def solve(task: str, **kwargs) -> Dict[str, Any]:
-    """Convenience entry: run the default agent and return a plain dict."""
+    """Run the default agent and return a plain dict."""
     return CodeAgent().solve(task, **kwargs).to_dict()

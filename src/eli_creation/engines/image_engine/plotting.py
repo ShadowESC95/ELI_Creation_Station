@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/tools/image_engine/image_engine/plotting.py @ 8b35366641. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/tools/image_engine/image_engine/plotting.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 from __future__ import annotations
 
 import csv
@@ -100,7 +100,6 @@ def records_from_object(obj: Any) -> list[dict[str, Any]]:
             return records_from_object(obj["records"])
         if "data" in obj:
             return records_from_object(obj["data"])
-        # Column-oriented object: {"x": [...], "y": [...]}
         if all(isinstance(v, list) for v in obj.values()):
             keys = list(obj)
             length = min(len(obj[k]) for k in keys) if keys else 0

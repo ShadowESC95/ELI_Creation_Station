@@ -387,7 +387,7 @@ def test_with_eli_v3_running_the_panel_is_elis_own_conversation(window, app, mon
                 self._send({"detail": "no"}, 404)
                 return
             heard.append(asked)
-            reply = "You are Jay." if "who am i" in asked["message"].lower() else f"Noted: {asked['message']}"
+            reply = "You are Robin." if "who am i" in asked["message"].lower() else f"Noted: {asked['message']}"
             self._send({"response": reply, "session_id": asked["session_id"], "user_id": "default", "timestamp": 0})
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), FakeEliV3)
@@ -399,7 +399,7 @@ def test_with_eli_v3_running_the_panel_is_elis_own_conversation(window, app, mon
             return [b.findChild(type(window.main_chip)).text() for b in window.eli.findChildren(Bubble)]
 
         window.eli.ask_now("who am I?")
-        settle(app, lambda: "You are Jay." in replies(), seconds=20)
+        settle(app, lambda: "You are Robin." in replies(), seconds=20)
         window.eli.ask_now("make an image of a red kite for the launch")
         settle(app, lambda: any("Noted:" in r for r in replies()), seconds=20)
         assert [h["message"] for h in heard] == ["who am I?", "make an image of a red kite for the launch"]

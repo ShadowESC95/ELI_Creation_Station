@@ -101,6 +101,7 @@ extend-exclude = [
   "src/eli_creation/coding",
   "src/eli_creation/engines/image_engine",
   "src/eli_creation/companion/screen_analysis.py",
+  "src/eli_creation/adapters/inference/chat_template.py",
 ]
 
 [tool.ruff.lint]
@@ -117,7 +118,7 @@ ignore_missing_imports = true
 
 # ELI v3's own modules, copied unchanged (see [tool.ruff]).
 [[tool.mypy.overrides]]
-module = ["eli_creation.coding.*", "eli_creation.engines.image_engine.*", "eli_creation.companion.screen_analysis"]
+module = ["eli_creation.coding.*", "eli_creation.engines.image_engine.*", "eli_creation.companion.screen_analysis", "eli_creation.adapters.inference.chat_template"]
 ignore_errors = true
 [[tool.mypy.overrides]]
 # numpy's own type stubs (2.4 and later) use Python 3.12 syntax, which a check targeting 3.11

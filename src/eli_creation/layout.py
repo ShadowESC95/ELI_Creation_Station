@@ -61,6 +61,11 @@ class Layout:
         return self.root / "jobs"
 
     @property
+    def code_fixes(self) -> Path:
+        """What went wrong in code the Coding studio wrote, and what put it right."""
+        return self.root / "runtime" / "code_fixes.sqlite3"
+
+    @property
     def cache(self) -> Path:
         """What the window keeps to be quick (style previews): safe to delete at any time."""
         return self.root / "cache"

@@ -150,12 +150,23 @@ class Coding(Engine):
 
     def run(self, job: Job, studio: Studio, progress: Progress) -> None:
         from eli_creation.coding.agent import CodeAgent
+        from eli_creation.coding.budget import Deadline
+        from eli_creation.coding.bug_memory import BugMemory
+
+        class TimeForThis(Deadline):
+            """The seconds asked for, over at once when the job is cancelled."""
+
+            def expired(self) -> bool:
+                return job.unwanted or super().expired()
 
         r = job.request
         progress(0.05, "Planning")
-        agent = CodeAgent(generate=studio.main.as_generate(temperature=0.2))
+        fixes = studio.layout.code_fixes
+        fixes.parent.mkdir(parents=True, exist_ok=True)
+        agent = CodeAgent(generate=studio.main.as_generate(temperature=0.2), bug_memory=BugMemory(fixes))
         result = agent.solve(str(r.get("task", "")), language=str(r.get("language", "python")),
-                             use_tests=bool(r.get("tests", True)), deadline=float(r.get("seconds", 240)))
+                             use_tests=bool(r.get("tests", True)),
+                             deadline=TimeForThis(float(r.get("seconds", 240))))
         data = result.to_dict()
         code = str(data.get("code") or "")
         progress(0.9, "Saving")

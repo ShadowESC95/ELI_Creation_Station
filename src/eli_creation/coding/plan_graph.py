@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/plan_graph.py @ 8b35366641. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/plan_graph.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Subtask DAG for the coding engine — structured decomposition with dependencies.
 
 For tasks with genuinely separable components, the planner emits a *graph* of
@@ -75,17 +75,13 @@ def decompose_dag(task: str, generate: Optional[GenerateFn], *,
             node_tasks[nid] = str(n.get("task") or task).strip()
             deps[nid] = [str(d).strip() for d in (n.get("depends_on") or []) if str(d).strip() in id_set]
         g = build_dag(deps)
-        g.validate()  # raises on cycle/dangling → caught below
+        g.validate()
         return g, node_tasks
     except Exception as exc:
         log.debug(f"[PLAN_GRAPH] decomposition failed, single node: {exc}")
         return single, {"root": task}
 
 
-# Only TOP-LEVEL imports (no leading indentation) are hoistable. An indented
-# import is function-local and must stay in the body — hoisting it to module top
-# (a) is semantically wrong and (b) would carry its indentation into the header,
-# producing an IndentationError. This was a real shipped bug.
 _TOP_IMPORT_RE = re.compile(r"^(?:import\s+\S|from\s+\S+\s+import\s)")
 
 
@@ -101,8 +97,6 @@ def compose(order: List[str], solutions: Dict[str, str]) -> str:
             continue
         body_lines = []
         for line in code.splitlines():
-            # Hoist only un-indented, non-relative imports; everything else
-            # (including indented in-function imports) stays in the body verbatim.
             if _TOP_IMPORT_RE.match(line) and not line.startswith("from ."):
                 key = line.strip()
                 if key not in seen_imports:
@@ -148,11 +142,6 @@ def solve_dag(task: str, generate: Optional[GenerateFn], *, language: str,
             for d in (node.depends_on if node else []) if d in solutions
         )
         subtask = node_tasks.get(nid, task)
-        # Always anchor each node to the ORIGINAL task. Without this the node only
-        # sees its abstract subtask label (e.g. "Define constants and mass") and
-        # drifts into generic boilerplate that ignores the real requirements —
-        # observed: a Schwarzschild-radius request producing GRAVITY=9.81 /
-        # EARTH_RADIUS / mass=50.0 instead of the requested mass & density.
         node_task = (
             f"OVERALL GOAL (the complete program must satisfy this):\n{task}\n\n"
             f"Implement ONLY this part of the overall goal, staying faithful to the "

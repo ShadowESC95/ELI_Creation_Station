@@ -1,7 +1,7 @@
-# Reused from ELI_v3.0: eli/coding/__init__.py @ 8b35366641. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
-"""ELI coding agent — frontier-grade code generation, analysis & repair.
+# Reused from ELI_v3.0: eli/coding/__init__.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+"""ELI coding agent: code generation, analysis and repair.
 
-A self-contained, additive subsystem implementing:
+Implements:
   - structured decomposition (planner / implementer separation)   [planner.py]
   - a mandatory execution-feedback loop                            [sandbox.py]
   - tree/beam search over solutions with UCB-style exploration     [search.py]
@@ -32,8 +32,6 @@ __all__ = [
 
 
 def __getattr__(name):
-    # Lazy import of the orchestrator so importing the package doesn't pull the
-    # heavier search/planner graph unless actually used.
     if name in ("CodeAgent", "solve"):
         from eli_creation.coding.agent import CodeAgent, solve
         return {"CodeAgent": CodeAgent, "solve": solve}[name]

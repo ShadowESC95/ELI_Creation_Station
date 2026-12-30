@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Reused from ELI_Legal: scripts/fetch_gpu_pack.py @ 2a1a34b4d0. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: scripts/fetch_gpu_pack.py @ 4b88cb3bc7. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """Fetch the graphics pack an installer ships, at build time, and check it is the file expected.
 
 An installed ELI Creation Station makes no connection for a graphics pack: the one for any maker's card

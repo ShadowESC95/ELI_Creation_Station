@@ -5,7 +5,7 @@
     eli-creation bundle register [--if-eli-v3] | unregister [--this-copy] | show
     eli-creation hardware                 this machine, its tier, and what each feature needs
     eli-creation models [list | folders]  the models known, and where their files go
-    eli-creation selftest                 make an image, an edit and an animatic; check the ledger
+    eli-creation selftest                 make an image, an edit and an animatic, run a program; check the ledger
     eli-creation --version
 
 The licence and bundle commands are ELI Legal's, word for word where they can be, so the
@@ -129,6 +129,7 @@ def cmd_selftest(_args: argparse.Namespace) -> int:
 
     from PIL import Image
 
+    from eli_creation.coding.sandbox import run_code
     from eli_creation.layout import Layout
     from eli_creation.models.main import make_main_model
     from eli_creation.services import Studio
@@ -154,7 +155,11 @@ def cmd_selftest(_args: argparse.Namespace) -> int:
             with Image.open(first) as im:
                 marked = "XML:com.adobe.xmp" in getattr(im, "text", {})
             print(f"marking: {'present' if marked else 'MISSING'}")
-            passed = all(j.state == "done" for j in (image, edit, film)) and ok and marked
+            # a program as the Coding studio runs one, with modules this program has no use for itself
+            code = run_code("import sched, shelve, statistics\nprint(statistics.mean([2, 4]))")
+            print(f"code: {code.verdict}, {code.note or code.stdout.strip()} {code.traceback_tail}".rstrip())
+            passed = (all(j.state == "done" for j in (image, edit, film)) and ok and marked
+                      and code.clean and code.stdout.strip() == "3")
         finally:
             studio.close()
     print("selftest passed" if passed else "selftest FAILED")
@@ -167,10 +172,26 @@ def cmd_worker(_args: argparse.Namespace) -> int:
     return serve()
 
 
+def cmd_python(args: argparse.Namespace) -> int:
+    """Run one Python file as ``python FILE`` does. The Coding studio runs the code it writes with
+    this program's own interpreter: the computer may have none (coding/sandbox.py)."""
+    import runpy
+    import traceback
+
+    sys.argv = [args.file, *args.rest]
+    sys.path.insert(0, str(Path(args.file).resolve().parent))
+    try:
+        runpy.run_path(args.file, run_name="__main__")
+    except Exception:
+        traceback.print_exc()
+        return 1
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="eli-creation", description=TITLE)
     p.add_argument("--version", action="version", version=__version__)
-    sub = p.add_subparsers(dest="cmd")
+    sub = p.add_subparsers(dest="cmd", metavar="command")
     sub.add_parser("gui", help="the desktop application").set_defaults(func=cmd_gui)
 
     lic = sub.add_parser("licence", aliases=["license"], help="this copy's licence")
@@ -199,7 +220,12 @@ def parser() -> argparse.ArgumentParser:
     m.set_defaults(func=cmd_models, models_cmd="list")
     m.add_argument("models_cmd", nargs="?", choices=["list", "folders"], default="list")
     sub.add_parser("selftest", help="check this copy works, with no model").set_defaults(func=cmd_selftest)
-    sub.add_parser("_worker", help=argparse.SUPPRESS).set_defaults(func=cmd_worker)
+    # started by the program itself, so without the help line that would list them
+    sub.add_parser("_worker").set_defaults(func=cmd_worker)
+    py = sub.add_parser("_python")
+    py.add_argument("file")
+    py.add_argument("rest", nargs=argparse.REMAINDER)
+    py.set_defaults(func=cmd_python)
     return p
 
 

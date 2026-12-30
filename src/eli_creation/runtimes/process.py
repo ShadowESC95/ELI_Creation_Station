@@ -5,12 +5,12 @@ from __future__ import annotations
 import os
 import queue
 import subprocess
-import sys
 import threading
 from pathlib import Path
 from typing import Any
 
 import eli_creation
+from eli_creation.adapters.inference.gpu_runtime import _own_command
 from eli_creation.layout import Layout
 from eli_creation.models.catalogue import ModelSpec
 from eli_creation.runtimes.protocol import decode, encode
@@ -58,11 +58,7 @@ class ProcessWorker:
     # ── starting ──────────────────────────────────────────────────────────
     def command(self) -> list[str]:
         if self.spec.runtime in ("", "same"):
-            if getattr(sys, "frozen", False):
-                # the console program beside the windowed one (packaging/pyinstaller): eli-creation
-                cli = Path(sys.executable).with_name("eli-creation" + (".exe" if os.name == "nt" else ""))
-                return [str(cli if cli.is_file() else Path(sys.executable)), "_worker"]
-            return [sys.executable, "-m", "eli_creation.runtimes.worker"]
+            return [*_own_command(), "_worker"]
         python = runtime_python(self.layout, self.spec.runtime)
         if not python.is_file():
             raise WorkerError(

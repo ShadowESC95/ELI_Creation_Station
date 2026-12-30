@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_PORT = 8081
+REMEMBERED = 20  # seconds an answer to "is ELI v3 there?" is good for
 _cache: dict[str, Any] = {"at": 0.0, "found": None}
 
 
@@ -120,8 +121,8 @@ def _token() -> str:
 
 
 def find(*, fresh: bool = False, timeout: float = 0.6) -> EliV3 | None:
-    """ELI v3's server on this machine, if one answers (remembered for 20 seconds)."""
-    if not fresh and time.monotonic() - float(_cache["at"]) < 20:
+    """ELI v3's server on this machine, if one answers (the answer is REMEMBERED a while)."""
+    if not fresh and time.monotonic() - float(_cache["at"]) < REMEMBERED:
         return _cache["found"]  # type: ignore[no-any-return]
     found: EliV3 | None = None
     for port in _ports():

@@ -37,6 +37,8 @@ $Iscc = @(
 ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 if (-not $Iscc) { throw "Inno Setup 6 was not found. Install it, then run this script again." }
 
+& $Py packaging\windows\wizard_images.py src\eli_creation\gui\assets\eli_creation_256.png build\wizard
+if ($LASTEXITCODE -ne 0) { throw "the installer's pictures were not made" }
 New-Item -ItemType Directory -Force -Path dist\installers | Out-Null
 & $Iscc /Qp packaging\windows\eli_creation.iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }

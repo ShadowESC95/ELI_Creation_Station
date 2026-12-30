@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/planner.py @ 8b35366641. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/planner.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Structured decomposition — planner / implementer separation.
 
 `plan_task` decomposes a coding task into an explicit approach + ordered steps
@@ -42,11 +42,13 @@ def _strip_code_fences(text: str) -> str:
 
 def plan_task(task: str, generate: Optional[GenerateFn] = None, *,
               context: str = "", language: str = "python", max_tokens: int = 1536) -> Plan:
-    # NOTE: budget is deliberately > the no-think suppression threshold (1024) so a
-    # reasoning model THINKS through the plan — the planning step is where reasoning
-    # helps most, yet at 700 tokens the no-think prefill was suppressing it. (Advancement A.)
     """Decompose `task` into an approach + ordered steps. Deterministic single-step
-    fallback when no model is available or parsing fails."""
+    fallback when no model is available or parsing fails.
+
+    The plan is asked for as JSON and nothing else, so the default generator asks for it without
+    reasoning first (agent._broker_generate). Let a thinking model reason here, as this budget once
+    was meant to, and the plan came back as "Here's a thinking process: ...", failed to parse and
+    fell back to one step after 97 s."""
     if generate is None:
         return Plan(approach=task.strip()[:200], steps=[task.strip()])
     prompt = (

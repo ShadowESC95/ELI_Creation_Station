@@ -46,11 +46,16 @@ class Job:
     def finished(self) -> bool:
         return self.state in ("done", "failed", "cancelled")
 
+    @property
+    def unwanted(self) -> bool:
+        """Cancelled by the person, or the program is closing."""
+        return self._cancel.is_set()
+
     def cancel(self) -> None:
         self._cancel.set()
 
     def check(self) -> None:
-        if self._cancel.is_set():
+        if self.unwanted:
             raise Cancelled()
 
 

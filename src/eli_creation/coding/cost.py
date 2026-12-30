@@ -1,12 +1,9 @@
-# Reused from ELI_v3.0: eli/coding/cost.py @ 8b35366641. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/cost.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Cost estimation + the "should this run in the background?" decision.
 
-Heavy coding work (deep search, multi-component DAG builds, simulations,
-optimisation) can take a while. Rather than block, the agent estimates cost and
-backgrounds the task when it's heavy — or when the user explicitly asks for
-foreground/background. This is the deterministic estimator + decision; the
-agent's planner output can also be folded in by the caller for an LLM-informed
-estimate.
+Deterministic estimator: heavy work (deep search, multi-component DAG builds, simulations,
+optimisation) or an explicit user request goes to the background. A caller can fold in the
+planner's output for an LLM-informed estimate.
 """
 
 from __future__ import annotations
@@ -15,7 +12,6 @@ import re
 from dataclasses import dataclass, field
 from typing import Dict, List
 
-# Signals that a task is computationally/structurally heavy.
 _HEAVY_RE = re.compile(
     r"\b(?:simulat\w*|monte\s*carlo|optimi[sz]\w*|benchmark\w*|train\w*|"
     r"dijkstra|a\*|shortest\s+path|backtrack\w*|np-?hard|sat\b|solver|"
@@ -24,14 +20,10 @@ _HEAVY_RE = re.compile(
     r"deep\s+(?:search|reasoning)|thorough\w*|fine[\s-]?tun\w*|"
     r"machine\s+learning|neural|gradient|regression|clustering)\b", re.I)
 
-# Signals of multi-component work (favours the subtask DAG → more nodes → slower).
 _MULTI_RE = re.compile(
     r"\b(?:pipeline|end[\s-]?to[\s-]?end|multiple\s+|several\s+|"
     r"then\s+\w+\s+(?:that|which)|and\s+then\b)", re.I)
 
-# Open-ended / hard / research-grade tasks: long, many candidates, often
-# unsolvable — should NOT block the UI. (This is what "solve the P vs NP
-# problem" tripped over: no heavy-compute keyword matched, so it ran foreground.)
 _OPEN_ENDED_RE = re.compile(
     r"\bp\s*(?:vs\.?|versus)\s*np\b|\bopen\s+problem\b|\bnp[\s-]?(?:complete|hard)\b|"
     r"\b(?:solve|prove|design|architect|build|implement)\b[^.?!]*"
@@ -49,8 +41,8 @@ _BACKGROUND_RE = re.compile(
 
 @dataclass
 class CostEstimate:
-    score: float                       # 0..1 heaviness
-    level: str                         # light | moderate | heavy
+    score: float
+    level: str
     reasons: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict:
@@ -73,7 +65,6 @@ def estimate_cost(task: str, *, language: str = "python", plan_steps: int = 0) -
         s += 0.15; reasons.append("long/detailed spec")
     if plan_steps >= 4:
         s += 0.2; reasons.append(f"{plan_steps} planned steps")
-    # crude: many "and"s implies several requirements
     if len(re.findall(r"\band\b", t, re.I)) >= 3:
         s += 0.1; reasons.append("many conjunctions")
     s = min(1.0, s)
@@ -97,8 +88,6 @@ def should_background(task: str, *, language: str = "python", plan_steps: int = 
     if explicit_background(task):
         return {"background": True, "reason": "user asked to background it", "estimate": estimate_cost(task, language=language, plan_steps=plan_steps).to_dict()}
     est = estimate_cost(task, language=language, plan_steps=plan_steps)
-    # Open-ended / hard / research-grade work is inherently slow (many candidates,
-    # often unsolvable) — always background so it never blocks the UI.
     if _OPEN_ENDED_RE.search(task or ""):
         return {"background": True, "reason": "open-ended/hard task", "estimate": est.to_dict()}
     if est.level == "heavy":

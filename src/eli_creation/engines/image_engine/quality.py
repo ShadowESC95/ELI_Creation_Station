@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/tools/image_engine/image_engine/quality.py @ 8b35366641. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/tools/image_engine/image_engine/quality.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 from __future__ import annotations
 
 import hashlib
@@ -39,30 +39,21 @@ def file_sha256(path: str | Path, block_size: int = 1024 * 1024) -> str:
 
 
 def score_image(path: str | Path) -> dict[str, Any]:
-    """Score a rendered image using lightweight visual heuristics.
-
-    Scores are intentionally simple and deterministic. They are useful for
-    ranking local candidates, not for judging aesthetics absolutely.
-    """
+    """Score a rendered image with simple, deterministic heuristics, for ranking local candidates."""
     with Image.open(path) as img:
         rgb = img.convert("RGB")
         rgb.thumbnail((768, 768))
         arr = np.asarray(rgb, dtype=np.float32) / 255.0
         gray = np.asarray(rgb.convert("L"), dtype=np.float32) / 255.0
 
-    # Sharpness: average squared gradient magnitude.
     gy, gx = np.gradient(gray)
     sharpness = float(np.mean(gx * gx + gy * gy) * 350.0)
 
-    # Contrast and color richness.
     contrast = float(np.std(gray) * 2.2)
     saturation = float(np.mean(np.max(arr, axis=2) - np.min(arr, axis=2)) * 1.8)
 
-    # Exposure penalizes severely under/overexposed images: mid-grey scores 1, all black or all
-    # white 0 (at 1.8 a clipped frame still had a tenth of the credit).
     exposure = float(1.0 - abs(np.mean(gray) - 0.50) * 2.0)
 
-    # Entropy-like spread.
     hist, _ = np.histogram(gray, bins=64, range=(0.0, 1.0), density=True)
     hist = hist / max(hist.sum(), 1e-9)
     entropy = float(-(hist * np.log2(hist + 1e-9)).sum() / 6.0)

@@ -70,6 +70,18 @@
         "eli_creation.coding.dag"
       ],
       [
+        "from eli.plugins import subprocess_sandbox",
+        "from eli_creation.coding import subprocess_sandbox"
+      ],
+      [
+        "eli.plugins.subprocess_sandbox",
+        "eli_creation.coding.subprocess_sandbox"
+      ],
+      [
+        "eli.utils.programs",
+        "eli_creation.paths"
+      ],
+      [
         "eli.coding",
         "eli_creation.coding"
       ]
@@ -249,6 +261,10 @@
         [
           "packaging/gpu_packs.json",
           "packaging/gpu_packs.json"
+        ],
+        [
+          "packaging/windows/wizard_images.py",
+          "packaging/windows/wizard_images.py"
         ]
       ]
     },
@@ -268,6 +284,16 @@
               "old": "        self, *, system: str, prompt: str, max_tokens: int = 2048, json_mode: bool = False\n    ) -> str:\n        loaded = self._loaded()\n        kwargs: dict[str, Any] = {\"max_tokens\": max_tokens, \"temperature\": 0.0}",
               "new": "        self, *, system: str, prompt: str, max_tokens: int = 2048, json_mode: bool = False,\n        temperature: float = 0.0,\n    ) -> str:\n        loaded = self._loaded()\n        kwargs: dict[str, Any] = {\"max_tokens\": max_tokens, \"temperature\": temperature}",
               "why": "a temperature for creative generation"
+            },
+            {
+              "why": "a model that thinks first is asked for the answer alone (answer_only.py)",
+              "old": "                    result = loaded.llm.create_chat_completion(\n                        messages=_conversation(system, prompt, form), **kwargs\n                    )\n",
+              "new": "                    result = answer_only(\n                        loaded.llm, system, prompt, kwargs\n                    ) or loaded.llm.create_chat_completion(\n                        messages=_conversation(system, prompt, form), **kwargs\n                    )\n"
+            },
+            {
+              "why": "a model that thinks first is asked for the answer alone (answer_only.py)",
+              "old": "from eli_creation.domain.errors import InferenceUnavailable, InvalidInput\n",
+              "new": "from eli_creation.adapters.inference.answer_only import answer_only\nfrom eli_creation.domain.errors import InferenceUnavailable, InvalidInput\n"
             }
           ]
         ],
@@ -407,7 +433,39 @@
         ],
         [
           "eli/coding/agent.py",
-          "src/eli_creation/coding/agent.py"
+          "src/eli_creation/coding/agent.py",
+          [
+            {
+              "why": "the model is always the studio's own, given by the engine; ELI's broker belongs to ELI v3",
+              "old": "NO_MODEL = \"no model is loaded, and the coding agent needs one to write code\"\n\n\ndef _broker_generate(prompt: str, *, system: str = \"\", max_tokens: int = 2000,\n                     temperature: float = 0.2) -> str:\n    \"\"\"Ask ELI's local inference broker. Each coding call wants a fixed shape (a JSON plan, bare code, a critique,\n    a test file), so the model answers without reasoning first.\"\"\"\n    try:\n        from eli.cognition.inference_broker import get_broker\n        broker = get_broker()\n    except Exception as exc:\n        log.debug(f\"[CODE_AGENT] broker unavailable: {exc}\")\n        return \"\"\n    from eli.cognition.gguf_inference import force_no_think as _answer_only\n    with _answer_only():\n        for kwargs in ({\"system\": system, \"max_tokens\": max_tokens, \"temperature\": temperature},\n                       {\"max_tokens\": max_tokens, \"temperature\": temperature},\n                       {}):\n            try:\n                return broker.infer(prompt, **kwargs) or \"\"\n            except TypeError:\n                continue\n            except Exception as exc:\n                log.debug(f\"[CODE_AGENT] broker.infer failed: {exc}\")\n                return \"\"\n    return \"\"\n\n\n",
+              "new": ""
+            },
+            {
+              "why": "the model is always the studio's own, given by the engine; ELI's broker belongs to ELI v3",
+              "old": "        self.generate = generate or _broker_generate\n",
+              "new": "        self.generate = generate\n"
+            },
+            {
+              "why": "the model is always the studio's own, given by the engine; ELI's broker belongs to ELI v3",
+              "old": "        from eli.cognition.inference_broker import model_ready\n        if self.generate is _broker_generate and not model_ready():\n            return CodeResult(False, False, \"\", language, 0.0, {}, \"\", {}, None, NO_MODEL)\n",
+              "new": ""
+            },
+            {
+              "why": "a proposal is for a file of ELI's own source, which this product does not change",
+              "old": "                if target_file is not None:\n                    from eli_creation.coding.patches import propose_file_patch\n                    dag_cr.patch = propose_file_patch(target_file, dag_cr.code)\n",
+              "new": ""
+            },
+            {
+              "why": "a user's code here has nothing to do with ELI's own source, which is what this step reads",
+              "old": "        try:\n            from eli_creation.coding.repo_context import gather_repo_context\n            ctx = gather_repo_context(task)\n        except Exception:\n            ctx = \"\"\n\n",
+              "new": "        ctx = \"\"\n\n"
+            },
+            {
+              "why": "a proposal is for a file of ELI's own source, which this product does not change",
+              "old": "        if target_file is not None and best.code.strip() and language == \"python\":\n            from eli_creation.coding.patches import propose_file_patch\n            patch_result = propose_file_patch(target_file, best.code)\n\n",
+              "new": ""
+            }
+          ]
         ],
         [
           "eli/coding/budget.py",
@@ -415,19 +473,18 @@
         ],
         [
           "eli/coding/bug_memory.py",
-          "src/eli_creation/coding/bug_memory.py"
-        ],
-        [
-          "eli/coding/code_mode.py",
-          "src/eli_creation/coding/code_mode.py"
+          "src/eli_creation/coding/bug_memory.py",
+          [
+            {
+              "why": "Creation Station keeps what it learned in its own data folder",
+              "old": "    from eli.core.paths import get_paths\n    base = Path(get_paths().db_dir)\n    base.mkdir(parents=True, exist_ok=True)\n    return base / \"coding_memory.sqlite3\"\n",
+              "new": "    from eli_creation.layout import layout\n    path = layout().code_fixes\n    path.parent.mkdir(parents=True, exist_ok=True)\n    return path\n"
+            }
+          ]
         ],
         [
           "eli/coding/cost.py",
           "src/eli_creation/coding/cost.py"
-        ],
-        [
-          "eli/coding/patches.py",
-          "src/eli_creation/coding/patches.py"
         ],
         [
           "eli/coding/plan_graph.py",
@@ -438,20 +495,41 @@
           "src/eli_creation/coding/planner.py"
         ],
         [
-          "eli/coding/repo_context.py",
-          "src/eli_creation/coding/repo_context.py"
-        ],
-        [
-          "eli/coding/repo_index.py",
-          "src/eli_creation/coding/repo_index.py"
-        ],
-        [
-          "eli/coding/restricted_exec.py",
-          "src/eli_creation/coding/restricted_exec.py"
-        ],
-        [
           "eli/coding/sandbox.py",
-          "src/eli_creation/coding/sandbox.py"
+          "src/eli_creation/coding/sandbox.py",
+          [
+            {
+              "why": "the finished program runs a Python file through its console program's _python command (cli.py)",
+              "old": "_FROZEN_RUNNER = (\"import os, runpy, sys\\n\"\n                  \"p = sys.argv[1]\\n\"\n                  \"sys.argv = sys.argv[1:]\\n\"\n                  \"sys.path.insert(0, os.path.dirname(p))\\n\"\n                  \"runpy.run_path(p, run_name='__main__')\\n\")\n\n\n",
+              "new": ""
+            },
+            {
+              "why": "the finished program runs a Python file through its console program's _python command (cli.py)",
+              "old": "        return [sys.executable, \"-c\", _FROZEN_RUNNER, path]\n",
+              "new": "        from eli_creation.adapters.inference.gpu_runtime import _own_command\n        return [*_own_command(), \"_python\", path]\n"
+            }
+          ]
+        ],
+        [
+          "eli/plugins/subprocess_sandbox.py",
+          "src/eli_creation/coding/subprocess_sandbox.py",
+          [
+            {
+              "why": "the program's folder and the interpreter's, both added above, are all of this product's bundle",
+              "old": "    try:\n        from eli.core.host_env import bundle_roots\n        for root in bundle_roots():\n            add(root)\n    except Exception:\n        log.debug(\"[SANDBOX] bundle roots unavailable\", exc_info=True)\n",
+              "new": ""
+            },
+            {
+              "why": "a temp name of Creation Station's own",
+              "old": "        from eli.core.paths import temp_path\n        temp = str(temp_path(f\"sandbox-{os.getpid()}-{next(_TEMP_IDS)}\"))\n",
+              "new": "        temp = str(Path(tempfile.gettempdir()) / f\"eli-creation-{os.getpid()}-sandbox-{next(_TEMP_IDS)}\")\n"
+            },
+            {
+              "why": "for the temp name above",
+              "old": "import sys\nimport weakref\n",
+              "new": "import sys\nimport tempfile\nimport weakref\n"
+            }
+          ]
         ],
         [
           "eli/coding/search.py",
@@ -478,6 +556,17 @@
         [
           "eli/perception/screen_analysis.py",
           "src/eli_creation/companion/screen_analysis.py"
+        ],
+        [
+          "eli/cognition/chat_template.py",
+          "src/eli_creation/adapters/inference/chat_template.py",
+          [
+            {
+              "why": "ELI v3 learns a model's control tokens for its own clean-up of replies",
+              "new": "",
+              "old": "    if llm is not None:\n        from eli.cognition.model_output_tokens import learn_control_tokens\n        learn_control_tokens(llm)\n"
+            }
+          ]
         ]
       ]
     },

@@ -52,6 +52,8 @@ class MainModel:
         self._settled = threading.Event()  # set while it is not loading
         self._settled.set()
         self.stepped_aside_for = ""
+        self._calls = 0  # answers being written now
+        self._counting = threading.Lock()
         self.memory_mb = 0
         self.device = ""
         self.report: dict[str, Any] = {}
@@ -64,6 +66,11 @@ class MainModel:
     @property
     def state(self) -> str:
         return self._state
+
+    @property
+    def in_use(self) -> bool:
+        """An answer is being written now: not the moment to put another model in its place."""
+        return self._calls > 0
 
     @property
     def why_unavailable(self) -> str:
@@ -156,10 +163,15 @@ class MainModel:
                                   "json_mode": json_mode}
         if "temperature" in inspect.signature(self.backend.generate).parameters:
             kwargs["temperature"] = temperature
+        with self._counting:
+            self._calls += 1
         try:
             return str(self.backend.generate(**kwargs))
         except Exception as exc:
             raise MainModelUnavailable(f"{type(exc).__name__}: {str(exc)[:240]}") from exc
+        finally:
+            with self._counting:
+                self._calls -= 1
 
     def _wait_back(self, timeout: float) -> None:
         import time

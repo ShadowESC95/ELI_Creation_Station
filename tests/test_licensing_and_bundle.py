@@ -53,6 +53,7 @@ def test_the_description_passes_eli_sdks_check():
     report = check_bundle(bundle.describe(), core_version="3.0.173")
     assert report.ok, report.problems
     assert report.bundle.id == "creation" and report.bundle.data_folder == "eli-creation"
+    assert bundle.describe()["needs"] == ["server"], "or ELI v3 opens it with no way to reach ELI"
 
 
 def test_eli_v3s_own_loader_reads_it_where_eli_v3_is_beside_this_checkout():

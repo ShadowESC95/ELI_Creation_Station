@@ -8,6 +8,7 @@
 #
 # One folder, not one file: the Qt libraries stay as separate files that can be replaced, which
 # is what their licence (LGPL-3.0) asks of anyone who distributes them. See THIRD_PARTY_NOTICES.md.
+import importlib.util
 import os
 import platform
 import sys
@@ -37,7 +38,23 @@ hidden += ["cryptography", "psutil", "PIL", "PySide6.QtCore", "PySide6.QtGui", "
 # (collect_data_files above, with include_py_files): a worker in a runtime environment imports
 # eli_creation from them.
 
+def standard_library():
+    """Every module of Python's own that a program can use here. The Coding studio runs the code it
+    writes with this program's interpreter, and a program may import what this one never does."""
+    # what needs a terminal, a Tk window or a whole Python installation, and what is not a library
+    no_use = {"antigravity", "curses", "ensurepip", "idlelib", "lib2to3", "test", "this", "tkinter", "turtle", "turtledemo", "venv"}
+    names = []
+    for name in sorted(n for n in sys.stdlib_module_names if not n.startswith("_") and n not in no_use):
+        spec = importlib.util.find_spec(name)
+        if spec is not None:
+            names += collect_submodules(name) if spec.submodule_search_locations else [name]
+    return names
+
+hidden += standard_library()
+
 excluded = [
+    # GNU's readline and dbm are under the GPL; shelve and dbm use Python's own form instead.
+    "readline", "_gdbm", "_dbm", "dbm.gnu", "dbm.ndbm",
     # A browser engine is not part of this product; neither is anything used only to develop it.
     "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtWebEngineQuick", "PySide6.QtWebChannel",
     "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtQuick3D", "PySide6.QtPdf", "PySide6.Qt3DCore",
@@ -69,7 +86,6 @@ try:
     datas += [(str(pack), "gpu-packs") for pack in packs]
     print("ELI Creation Station build: graphics pack shipped: " + (", ".join(p.name for p in packs) or "none"))
 except ImportError:
-    excluded.append("numpy")
     print("ELI Creation Station build: llama.cpp not installed; GGUF models will not run in this build")
 
 a = Analysis(

@@ -98,6 +98,27 @@ class Studio:
         if self.main.source == "gguf":
             self.main.load_in_background()
 
+    def follow_eli(self) -> bool:
+        """ELI v3's model becomes the main one when ELI v3 is started after this program, and this
+        computer's own is used again once ELI v3 has closed. Only where the person left the choice to
+        the program (Settings: automatic), and never in the middle of an answer. True when the main
+        model changed. Asks the network, so never on the window's thread."""
+        from eli_creation import eli_link
+
+        if self.hosted or self.settings.main_model_source != "auto" or self.main.in_use:
+            return False
+        if (eli_link.find() is not None) == (self.main.via == "eli_v3_server"):
+            return False
+        found = make_main_model(self.settings, hosted=False)
+        if found.via == self.main.via:
+            return False
+        before, self.main = self.main, found
+        self.manager.main = found
+        before.unload()
+        if found.source == "gguf":
+            found.load_in_background()
+        return True
+
     def save_settings(self) -> None:
         self.settings.save(self.layout.settings_file)
         self.policy = Policy.from_settings(self.settings, self.machine.tier)

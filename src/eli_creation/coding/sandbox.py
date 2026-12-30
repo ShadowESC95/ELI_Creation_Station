@@ -1,19 +1,11 @@
-# Reused from ELI_v3.0: eli/coding/sandbox.py @ 8b35366641. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/sandbox.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Bounded, contained execution substrate for ELI's coding agent.
 
-The execution-feedback loop is mandatory in the coding agent, and this module is
-its foundation: run candidate code (or a test) in a separate process with a
-temp working dir, an allowlisted environment, no stdin, a non-interactive
-matplotlib backend, a wall-clock timeout and a CPU rlimit. It NEVER runs code
-in-process.
-
-Model-written code runs automatically (every candidate, every test harness, the
-background self-repair proposer), so it runs contained by default: through
-eli.plugins.subprocess_sandbox (bubblewrap on Linux: no network, read-only root,
-the home directory, /tmp and the user's session sockets masked, only the
-candidate's own temp dir writable). Where no containment is available here the
-result says so (`contained=False`) and capabilities() reports it; nothing claims
-containment it did not apply.
+Runs candidate code (or a test) in a separate process, never in-process: temp working dir,
+allowlisted environment, no stdin, Agg matplotlib backend, wall-clock timeout and CPU rlimit.
+Runs are contained through eli_creation.coding.subprocess_sandbox (bubblewrap on Linux: no network,
+read-only root, home and /tmp masked); where no containment is available the result says
+`contained=False`.
 
 Every run has one of three outcomes (RunResult.verdict):
 - passed: exited 0.
@@ -41,28 +33,19 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from logging import getLogger as get_logger
+from eli_creation.paths import find_program
 
 log = get_logger(__name__)
 
 _TRACEBACK_MARKER = "Traceback (most recent call last)"
 
-# A frozen ELI is its own interpreter: packaging/pyinstaller/eli_entry.py runs a python command line
-# it is handed (-c, -m, a script) as python. Through -c, the runner runs the script as __main__ with
-# its directory first on sys.path, as `python script.py` does.
-_FROZEN_RUNNER = ("import os, runpy, sys\n"
-                  "p = sys.argv[1]\n"
-                  "sys.argv = sys.argv[1:]\n"
-                  "sys.path.insert(0, os.path.dirname(p))\n"
-                  "runpy.run_path(p, run_name='__main__')\n")
-
-
 def _python_argv(path: str) -> List[str]:
     if getattr(sys, "frozen", False):
-        return [sys.executable, "-c", _FROZEN_RUNNER, path]
+        from eli_creation.adapters.inference.gpu_runtime import _own_command
+        return [*_own_command(), "_python", path]
     return [sys.executable, path]
 
 
-# language -> (file extension, argv builder given the script path)
 _RUNNERS: Dict[str, tuple] = {
     "python": (".py", _python_argv),
     "bash": (".sh", lambda p: ["bash", p]),
@@ -73,16 +56,23 @@ _RUNNERS: Dict[str, tuple] = {
     "lua": (".lua", lambda p: ["lua", p]),
 }
 
-# Signals that mean the run was stopped for its budget, not that the code crashed: the CPU rlimit
-# (SIGXCPU) and the kernel's out-of-memory / hard-limit kill (SIGKILL).
+def runner_for(path: str) -> tuple:
+    """(language, the words a shell runs a file of that kind with), by its extension, from _RUNNERS: ("python", ["python3"]),
+    ("go", ["go", "run"]); ("", []) for a kind with no runner. Python by the name this machine's shell has for it."""
+    ext = os.path.splitext(str(path))[1].lower()
+    for language, (suffix, build) in _RUNNERS.items():
+        if ext and suffix == ext:
+            if language == "python":
+                return language, [next((n for n in ("python3", "python") if find_program(n)), "python3")]
+            return language, list(build(""))[:-1]
+    return "", []
+
+
 _BUDGET_SIGNALS = frozenset(int(getattr(signal, n)) for n in ("SIGXCPU", "SIGKILL") if hasattr(signal, n))
 
-# What a candidate's process sees of ELI's environment: enough to start an interpreter and read
-# text in the user's locale. Nothing that reaches a session, an agent or a credential.
 _ENV_KEEP = ("PATH", "LANG", "LANGUAGE", "TZ", "TERM", "PYTHONPATH",
-             "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT")     # Windows cannot start Python without these
+             "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT")
 _ENV_KEEP_PREFIX = ("LC_",)
-# A frozen interpreter loads its own libraries through these.
 _FROZEN_ENV_KEEP = ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "DYLD_FRAMEWORK_PATH")
 
 _MISSING_MODULE_RE = re.compile(r"ModuleNotFoundError: No module named '([^']+)'")
@@ -92,16 +82,16 @@ _IMPORT_NAME_RE = re.compile(r"ImportError: cannot import name '[^']+' from '([^
 @dataclass
 class RunResult:
     """Outcome of one sandboxed execution."""
-    ran: bool                      # did we manage to launch + observe it at all
-    crashed: bool                  # genuine failure of the code (verdict "failed")
+    ran: bool
+    crashed: bool
     returncode: Optional[int]
     timed_out: bool
     stdout: str
     stderr: str
-    traceback_tail: str = ""       # last lines of a real traceback, for repair feedback
-    note: str = ""                 # human-readable explanation of the verdict
-    inconclusive: bool = False     # ran (or tried to) but showed nothing about the code
-    contained: bool = False        # an OS sandbox was applied to the run
+    traceback_tail: str = ""
+    note: str = ""
+    inconclusive: bool = False
+    contained: bool = False
     containment: List[str] = field(default_factory=list)
 
     @property
@@ -132,10 +122,10 @@ def sandbox_enabled() -> bool:
 
 
 def containment() -> Dict[str, object]:
-    """What run_code applies to a candidate on this machine (eli.plugins.subprocess_sandbox's
+    """What run_code applies to a candidate on this machine (eli_creation.coding.subprocess_sandbox's
     probed capabilities): {contained, network_isolation, filesystem_isolation, notes}."""
     try:
-        from eli.plugins.subprocess_sandbox import capabilities as _sandbox_caps
+        from eli_creation.coding.subprocess_sandbox import capabilities as _sandbox_caps
         pc = _sandbox_caps()
     except Exception as exc:
         return {"contained": False, "network_isolation": False, "filesystem_isolation": False,
@@ -169,7 +159,7 @@ def _run_env(workdir: str) -> Dict[str, str]:
     env = {k: v for k, v in os.environ.items() if k in keep or k.startswith(_ENV_KEEP_PREFIX)}
     env.update({
         "HOME": workdir, "USERPROFILE": workdir, "TMPDIR": workdir, "TEMP": workdir, "TMP": workdir,
-        "MPLBACKEND": "Agg",       # never open / block on a GUI window (plt.show())
+        "MPLBACKEND": "Agg",
         "ELI_SANDBOX": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
     })
@@ -231,7 +221,7 @@ def run_code(
     except Exception:
         log.debug("suppressed exception", exc_info=True)
 
-    from eli.plugins import subprocess_sandbox as _sb
+    from eli_creation.coding import subprocess_sandbox as _sb
     try:
         with tempfile.TemporaryDirectory(prefix="eli_code_") as td:
             entry = Path(td) / f"{entry_name}{ext}"
@@ -275,12 +265,9 @@ def run_code(
         return RunResult(True, False, 0, False, out, err, note="exited cleanly" + uncontained, **base)
 
     tail = "\n".join(err.strip().splitlines()[-8:])
-    # The sandbox itself could not start the program: nothing is known about the code.
     if contained and err.lstrip().startswith(("bwrap:", "unshare:")) and _TRACEBACK_MARKER not in err:
         return RunResult(False, False, proc.returncode, False, out, err, inconclusive=True,
                          note=f"not run: the sandbox could not start it ({tail[:200]})", **base)
-    # A signal death: a negative status, or 128+signal from bubblewrap, which reports its child's
-    # death that way (it is the child's parent inside the sandbox).
     sig = -proc.returncode if proc.returncode < 0 else None
     if (sig is None and contained and os.path.basename(str(plan["argv"][0])) == "bwrap"
             and proc.returncode > 128 and _TRACEBACK_MARKER not in err):

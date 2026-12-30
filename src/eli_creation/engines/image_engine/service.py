@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/tools/image_engine/image_engine/service.py @ 8b35366641. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/tools/image_engine/image_engine/service.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 from __future__ import annotations
 
 import argparse
@@ -25,12 +25,7 @@ from eli_creation.engines.image_paths import (
     image_index_db,
 )
 def _normalise_runtime_paths(config):
-    """
-    Convert legacy source-local image-engine paths into per-user artifact paths.
-
-    This prevents generated images, logs, manifests, jobs, and image-index DBs
-    from landing inside eli/tools/image_engine in redistributed installs.
-    """
+    """Convert source-local image-engine paths into per-user artifact paths, so outputs never land inside the install."""
     def clean(value):
         return str(value or "").strip()
 
@@ -74,10 +69,6 @@ class ImageEngine:
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self.jobs_dir.mkdir(parents=True, exist_ok=True)
-
-    @classmethod
-    def from_config(cls, path: str | Path) -> "ImageEngine":
-        return cls(EngineConfig.from_file(path))
 
     def _resolve(self, path: str | Path) -> Path:
         p = Path(path).expanduser()

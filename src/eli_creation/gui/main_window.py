@@ -52,7 +52,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from eli_creation import TITLE, __version__
+from eli_creation import TITLE, __version__, eli_link
 from eli_creation.gui import components as ui
 from eli_creation.gui import design, icons
 from eli_creation.gui.bridge import Bridge
@@ -154,7 +154,7 @@ class Rail(QFrame):
         self.setStyleSheet(f"QFrame#rail {{ background: rgba(8,12,20,0.78); border-right: 1px solid {design.HAIRLINE}; }}")
         self.buttons: dict[str, NavButton] = {}
         self.mark = QLabel()
-        self.mark.setPixmap(icons.brand_mark(34))
+        self.mark.setPixmap(icons.brand_mark(38))
         self.name = ui.text("Creation Station", "h3")
         self.sub = ui.text("ELI", "tiny", tone="muted")
         words = QVBoxLayout()
@@ -438,6 +438,9 @@ class MainWindow(QMainWindow):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.refresh_status)
         self.timer.start(2000)
+        self._eli_timer = QTimer(self)
+        self._eli_timer.timeout.connect(self._follow_eli)
+        self._eli_timer.start(eli_link.REMEMBERED * 1000)
         self._menus()
         self._shortcuts()
         start = str(self.recall("page", "") or "home")
@@ -691,6 +694,15 @@ class MainWindow(QMainWindow):
         LicenceDialog(self).exec()
 
     # ── status ───────────────────────────────────────────────────────────
+    def _follow_eli(self) -> None:
+        def changed(now: Any) -> None:
+            if now is True:
+                self.refresh_status()
+                main = self.studio.main
+                self.toast(f"The main model is now {main.name}" if main.available else main.why_unavailable)
+
+        self.run_in_background(self.studio.follow_eli, changed)
+
     def refresh_status(self) -> None:
         main = self.studio.main
         colour = {"ready": design.GOOD, "loading": design.BRAND_B, "busy": design.BRAND_B,

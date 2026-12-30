@@ -16,14 +16,6 @@ from eli_creation.services import Studio
 from eli_creation.settings import Settings
 
 
-@pytest.fixture()
-def studio(tmp_path: Path):
-    settings = Settings(main_model_source="none")
-    s = Studio(where=Layout(tmp_path), settings=settings, hosted=False, main=make_main_model(settings, hosted=False))
-    yield s
-    s.close()
-
-
 def test_an_image_is_made_marked_filed_and_recorded(studio: Studio):
     job = studio.queue.wait(studio.submit("images.procedural", {"prompt": "a red kite over hills", "count": 1}))
     assert job.state == "done", job.error
@@ -181,51 +173,41 @@ def test_edits_give_a_look_words_a_logo_and_a_border(studio: Studio, tmp_path: P
         assert red[0] > 200 and red[1] < 60, "the logo sits in its corner"
 
 
-def test_what_is_made_is_told_to_eli_v3_when_it_runs_here_and_never_when_switched_off(studio: Studio, monkeypatch):
-    import json
+def test_what_is_made_is_told_to_eli_v3_when_it_runs_here_and_never_when_switched_off(studio: Studio, eli_v3, monkeypatch):
     import threading
-    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-    from eli_creation import eli_link, eli_share
+    from eli_creation import eli_share
 
-    heard: list[dict] = []
-
-    class FakeEliV3(BaseHTTPRequestHandler):
-        def log_message(self, *args):
-            pass
-
-        def _send(self, payload, code=200):
-            body = json.dumps(payload).encode()
-            self.send_response(code)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def do_GET(self):  # noqa: N802
-            self._send({"product": "eli_v3"})
-
-        def do_POST(self):  # noqa: N802
-            heard.append({"path": self.path, **json.loads(self.rfile.read(int(self.headers["Content-Length"])))})
-            self._send({"ok": True, "id": len(heard)})
-
-    server = ThreadingHTTPServer(("127.0.0.1", 0), FakeEliV3)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    monkeypatch.setattr(eli_link, "_ports", lambda: [server.server_address[1]])
     sent = threading.Event()
     real = eli_share._send
     monkeypatch.setattr(eli_share, "_send", lambda payload: (real(payload), sent.set()))
-    eli_link.forget()
+    job = studio.queue.wait(studio.submit("audio.sfx", {"effect": "whoosh", "project": "Northwind"}))
+    assert job.state == "done" and sent.wait(10)
+    told = eli_v3.heard
+    assert len(told) == 1 and told[0]["path"] == "/v1/bundles/creation/shared"
+    assert told[0]["category"] == "work" and "Northwind" in told[0]["text"]
+    assert told[0]["refs"]["paths"] == [str(job.assets[0].path)]
+    studio.settings.share_with_eli_v3 = False
+    sent.clear()
+    studio.queue.wait(studio.submit("audio.sfx", {"effect": "pop"}))
+    assert not sent.wait(1) and len(told) == 1, "switched off: ELI v3 is told nothing"
+
+
+def test_eli_v3_started_later_becomes_the_main_model_and_leaves_with_it(tmp_path: Path, eli_v3, monkeypatch):
+    from eli_creation import eli_link
+
+    monkeypatch.setattr("eli_creation.models.main.best_local_gguf", lambda settings: "")  # not this computer's models
+    ports, there = eli_link._ports(), [False]
+    monkeypatch.setattr(eli_link, "_ports", lambda: ports if there[0] else [])
+    alone = Studio(where=Layout(tmp_path), settings=Settings(), hosted=False)
     try:
-        job = studio.queue.wait(studio.submit("audio.sfx", {"effect": "whoosh", "project": "Northwind"}))
-        assert job.state == "done" and sent.wait(10)
-        assert len(heard) == 1 and heard[0]["path"] == "/v1/bundles/creation/shared"
-        assert heard[0]["category"] == "work" and "Northwind" in heard[0]["text"]
-        assert heard[0]["refs"]["paths"] == [str(job.assets[0].path)]
-        studio.settings.share_with_eli_v3 = False
-        sent.clear()
-        studio.queue.wait(studio.submit("audio.sfx", {"effect": "pop"}))
-        assert not sent.wait(1) and len(heard) == 1, "switched off: ELI v3 is told nothing"
-    finally:
-        server.shutdown()
+        assert alone.main.source == "none" and not alone.follow_eli()
+        there[0] = True
         eli_link.forget()
+        assert alone.follow_eli() and alone.main.via == "eli_v3_server" and alone.main.available
+        assert alone.manager.main is alone.main and not alone.follow_eli()
+        there[0] = False
+        eli_link.forget()
+        assert alone.follow_eli() and alone.main.source == "none"
+    finally:
+        alone.close()

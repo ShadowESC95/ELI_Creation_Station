@@ -39,7 +39,7 @@ def test_eli_v3_is_reached_only_through_the_allowed_modules():
 
     for path in (ROOT / "src" / "eli_creation").rglob("*.py"):
         if "Reused from ELI_v3.0" in path.read_text(encoding="utf-8")[:300]:
-            continue  # ELI v3's own modules, reused: their lazy imports of ELI v3 fall back when it is absent
+            continue  # ELI v3's own modules, reused: the test below
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", "")) == "import_attr":
                 module = node.args[0].value if node.args and isinstance(node.args[0], ast.Constant) else None
@@ -47,3 +47,20 @@ def test_eli_v3_is_reached_only_through_the_allowed_modules():
                     assert module in ALLOWED_HOST_MODULES, f"{path.name} imports {module}"
             if isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] == "eli":
                 raise AssertionError(f"{path.relative_to(ROOT)} imports {node.module} directly")
+
+
+def test_the_code_reused_from_eli_v3_works_where_there_is_no_eli_v3():
+    """Every import of ELI v3 left in it stands in a try that goes on without it. In 0.3.4 one did not,
+    and the Coding studio stopped with "No module named 'eli'" for everyone who had only this product."""
+    for path in (ROOT / "src" / "eli_creation").rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        if "Reused from ELI_v3.0" not in text[:300]:
+            continue
+        tree = ast.parse(text)
+        guarded = {id(inner) for node in ast.walk(tree) if isinstance(node, ast.Try) and node.handlers
+                   for statement in node.body for inner in ast.walk(statement)}
+        for node in ast.walk(tree):
+            names = ([node.module or ""] if isinstance(node, ast.ImportFrom)
+                     else [a.name for a in node.names] if isinstance(node, ast.Import) else [])
+            if any(n.split(".")[0] == "eli" for n in names):
+                assert id(node) in guarded, f"{path.relative_to(ROOT)}:{node.lineno} needs ELI v3 ({names[0]})"

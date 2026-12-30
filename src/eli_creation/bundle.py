@@ -42,6 +42,8 @@ def describe() -> dict[str, Any]:
         "publisher": "ShadowESC95",
         "icon": str(_ICON) if _ICON.is_file() else "",
         "launch": "eli_creation.bundle:launch",
+        # opened as a program of its own, it reaches ELI's model, voice and hearing over ELI's local server
+        "needs": ["server"],
         "requires_core": ">=3.0",
         # contract 2 (eli-sdk docs/bundles.md)
         "core": {"min": "3.0", "below": "4"},
