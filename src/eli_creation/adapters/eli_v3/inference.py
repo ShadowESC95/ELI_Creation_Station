@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/adapters/eli_v3/inference.py @ 64e51a61ac. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/adapters/eli_v3/inference.py @ 0c29a3b556. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 from __future__ import annotations
 
 import json

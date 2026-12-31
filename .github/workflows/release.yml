@@ -37,16 +37,9 @@ jobs:
         run: python scripts/fetch_eli_sdk.py "${{ runner.temp }}/wheels"
         env:
           ELI_SDK_TOKEN: ${{ secrets.ELI_SDK_TOKEN }}
-      - run: python -m pip install -c requirements.lock.txt -e ".[all,build]"
-      # GGUF main models in process, at the version the graphics packs are built at (two versions'
-      # libraries cannot share a process). Built for any x86-64 processor, not just this runner's, and
-      # left out (with a note in the build log) if it will not build here.
-      - run: python -m pip install -c requirements.lock.txt llama-cpp-python || echo "::warning::llama.cpp did not build; this installer will not run a GGUF main model in process"
-        env:
-          CMAKE_ARGS: "-DGGML_NATIVE=OFF"
-      # The graphics pack for any maker's card (Vulkan), checked against its SHA-256, shipped inside
-      # the installer: an installed copy makes no connection for it.
-      - run: python scripts/fetch_gpu_pack.py
+      - run: python -m pip install -c requirements.lock.txt -e ".[all,packs,build]"
+      # GGUF main models in process: the engine ELI v3 uses, checked against its checksum.
+      - run: python scripts/fetch_gpu_pack.py --install
       - run: python scripts/check_release.py --check
       - run: PYTHON=python packaging/linux/build.sh
       # What the installers are built from, as a CycloneDX bill of materials published with the
@@ -72,6 +65,7 @@ jobs:
           sh dist/installers/ELI_Creation_Station-*-linux-*.run
           ~/.local/bin/eli-creation --version
           ~/.local/bin/eli-creation selftest
+          ~/.local/bin/eli-creation gpu status | tee /dev/stderr | grep -q "\"version\": \"$(python scripts/fetch_gpu_pack.py --version)\""
           sh dist/installers/ELI_Creation_Station-*-linux-*.run --uninstall
           dist/installers/ELI_Creation_Station-*-linux-*.AppImage --appimage-extract-and-run --version
           dist/installers/ELI_Creation_Station-*-linux-*.AppImage --appimage-extract-and-run selftest
@@ -105,17 +99,21 @@ jobs:
         run: python scripts/fetch_eli_sdk.py "${{ runner.temp }}/wheels"
         env:
           ELI_SDK_TOKEN: ${{ secrets.ELI_SDK_TOKEN }}
-      - run: python -m pip install -c requirements.lock.txt -e ".[all,build]"
-      - run: python -m pip install -c requirements.lock.txt llama-cpp-python ; if ($LASTEXITCODE -ne 0) { echo "::warning::llama.cpp did not build"; exit 0 }
-        shell: pwsh
-        env:
-          CMAKE_ARGS: "-DGGML_NATIVE=OFF"
-      - run: python scripts/fetch_gpu_pack.py
+      - run: python -m pip install -c requirements.lock.txt -e ".[all,packs,build]"
+      # GGUF main models in process: the engine ELI v3 uses, checked against its checksum.
+      - run: python scripts/fetch_gpu_pack.py --install
       - run: powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
         env:
           PYTHON: python
       - name: The frozen program runs its self-test
         run: build\dist\eli-creation\eli-creation.exe selftest
+      - name: The engine is inside the program
+        shell: pwsh
+        run: |
+          $status = & build\dist\eli-creation\eli-creation.exe gpu status | Out-String
+          Write-Host $status
+          $in_use = ($status | ConvertFrom-Json).in_use
+          if (-not $in_use.available -or $in_use.version -ne (python scripts/fetch_gpu_pack.py --version)) { throw "the engine was not shipped" }
       - name: The setup program installs silently, runs and uninstalls
         shell: pwsh
         run: |
@@ -176,13 +174,15 @@ jobs:
       # uv, not pip: pip takes the packages made for the runner's own macOS
       - run: |
           python -m pip install -c requirements.lock.txt "uv==0.13.5"
-          UV_FIND_LINKS="${PIP_FIND_LINKS:-}" uv pip install --python-platform ${{ matrix.platform }} -c requirements.lock.txt -e ".[all,build]" --only-binary cryptography
-      - run: python -m pip install -c requirements.lock.txt llama-cpp-python || echo "::warning::llama.cpp did not build"
-        env:
-          CMAKE_ARGS: "-DGGML_NATIVE=OFF"
+          UV_FIND_LINKS="${PIP_FIND_LINKS:-}" uv pip install --python-platform ${{ matrix.platform }} -c requirements.lock.txt -e ".[all,packs,build]" --only-binary cryptography
+      # GGUF main models in process: the engine ELI v3 uses, checked against its checksum.
+      - run: python scripts/fetch_gpu_pack.py --install
       - run: PYTHON=python packaging/macos/build.sh
       - name: The frozen program runs its self-test
         run: '"build/dist/ELI Creation Station.app/Contents/MacOS/eli-creation" selftest'
+      - name: The engine is inside the app and starts on this Mac
+        run: |
+          "build/dist/ELI Creation Station.app/Contents/MacOS/eli-creation" gpu status | tee /dev/stderr | grep -q "\"version\": \"$(python scripts/fetch_gpu_pack.py --version)\""
       - name: The bundled cryptography carries its own OpenSSL
         run: |
           found=$(find "build/dist/ELI Creation Station.app" -name '_rust*.so' | head -1)

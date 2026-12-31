@@ -80,11 +80,6 @@ try:
     datas += copy_metadata("llama-cpp-python")
     binaries += collect_dynamic_libs("llama_cpp")
     print("ELI Creation Station build: llama.cpp included (GGUF models supported)")
-    # The graphics pack shipped inside the installer (scripts/fetch_gpu_pack.py puts it here):
-    # a complete llama.cpp for Vulkan, switched on only after it has shown it can use the card.
-    packs = sorted((ROOT / "packaging" / "gpu-packs").glob("*.whl"))
-    datas += [(str(pack), "gpu-packs") for pack in packs]
-    print("ELI Creation Station build: graphics pack shipped: " + (", ".join(p.name for p in packs) or "none"))
 except ImportError:
     print("ELI Creation Station build: llama.cpp not installed; GGUF models will not run in this build")
 
@@ -108,7 +103,7 @@ a = Analysis(
 # bundled no pack could place a layer on a card ("GLIBCXX_3.4.32 not found"). Every system has
 # both libraries, and never older than its C library, which the installer already checks.
 if sys.platform.startswith("linux"):
-    a.binaries = [b for b in a.binaries if Path(b[0]).name not in ("libstdc++.so.6", "libgcc_s.so.1")
+    a.binaries = [b for b in a.binaries if Path(b[0]).name not in ("libstdc++.so.6", "libgcc_s.so.1", "libvulkan.so.1")
                   and not Path(b[0]).name.startswith(("libpulse", "libpulsecommon"))]
 
 pyz = PYZ(a.pure)

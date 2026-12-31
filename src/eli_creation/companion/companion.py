@@ -70,6 +70,21 @@ class ScreenRead:
     why_not: str = ""
 
 
+def _screen_refused() -> bool:
+    """macOS 10.15 and later: whether it keeps the windows out of a capture until the person allows it."""
+    if sys.platform != "darwin":
+        return False
+    import ctypes
+    import ctypes.util
+
+    try:
+        allowed = ctypes.CDLL(ctypes.util.find_library("CoreGraphics")).CGPreflightScreenCaptureAccess
+        allowed.restype = ctypes.c_bool
+        return not allowed()
+    except (OSError, AttributeError):
+        return False
+
+
 def read_screen(hosted: bool) -> ScreenRead:
     """What is on the screen, as text: a screenshot read by Tesseract, on this machine."""
     from eli_creation.adapters.local.ocr import TesseractOcr
@@ -97,6 +112,10 @@ def read_screen(hosted: bool) -> ScreenRead:
             buffer = io.BytesIO()
             ImageGrab.grab(all_screens=True).save(buffer, "PNG")
             raw, source = buffer.getvalue(), "pillow"
+            if _screen_refused():  # asked after the capture: the first one is what makes macOS ask the person
+                return ScreenRead("", "none", "macOS has not allowed ELI Creation Station to record the screen, so it "
+                                              "sees the desktop without its windows: allow it in System Settings › "
+                                              "Privacy & Security › Screen Recording, then open it again")
         except Exception as exc:
             return ScreenRead("", "none", f"the screen could not be captured here: {exc}")
     pages = ocr.read_image(raw, ".png")

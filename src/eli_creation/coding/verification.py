@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/verification.py @ df53b7a509. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/verification.py @ 58f90f2882. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Gates, scores and tests for coding candidates.
 
 verify_candidate takes a candidate through syntax, lint, a run and its tests, in that order. One stopped at a gate
@@ -17,6 +17,7 @@ import symtable
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Optional
 
+from eli_creation.coding.watch import stage
 from eli_creation.coding.sandbox import run_code, RunResult
 from eli_creation.coding.bug_memory import classify_bug, BugDiagnosis
 from logging import getLogger as get_logger
@@ -192,6 +193,7 @@ def verify_candidate(cand: Candidate, *, tests: Optional[str] = None,
         cand.syntax_ok = None
 
     if require_run:
+        stage("Running it")
         res = run_code(cand.code, cand.language, timeout=run_timeout)
         cand.run_result = res
         cand.runs_clean = {"passed": True, "failed": False}.get(res.verdict)

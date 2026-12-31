@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: scripts/fetch_eli_sdk.py @ 64e51a61ac. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: scripts/fetch_eli_sdk.py @ 0c29a3b556. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """Fetch the eli-sdk wheel from its private GitHub release, check it, and point pip at it.
 
 eli-sdk is kept private, so its release files cannot be downloaded by address. A build (CI or a

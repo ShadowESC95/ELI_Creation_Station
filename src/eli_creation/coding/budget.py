@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/budget.py @ df53b7a509. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/budget.py @ 58f90f2882. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Shared wall-clock budget for the coding agent.
 
 `Deadline` is one absolute instant shared by every loop in a solve (tree search, DAG nodes,
@@ -22,6 +22,15 @@ def _shutting_down() -> bool:
         return bool(is_shutting_down())
     except Exception:
         return False
+
+
+def _stopped() -> bool:
+    from eli_creation.coding.watch import watched
+    return watched() is not None and watched().stopped
+
+
+def why_stopped() -> str:
+    return "shutdown" if _shutting_down() else "stopped by the user" if _stopped() else "its time was up"
 
 
 class Deadline:
@@ -56,7 +65,7 @@ class Deadline:
         return max(0.0, self.expires_at - time.monotonic())
 
     def expired(self) -> bool:
-        if _shutting_down():
+        if _shutting_down() or _stopped():
             return True
         return self.expires_at is not None and time.monotonic() >= self.expires_at
 
@@ -66,7 +75,7 @@ class Deadline:
             return False
         if not self._fired:
             self._fired = True
-            reason = "shutdown" if _shutting_down() else "wall budget exhausted"
+            reason = why_stopped()
             log.info("[CODING][DEADLINE] %s halted at %s (%s)",
                      self._label, stage or "?", reason)
         return True

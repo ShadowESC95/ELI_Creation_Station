@@ -117,6 +117,10 @@
           "src/eli_creation/adapters/inference/gguf_sizes.py"
         ],
         [
+          "src/eli_legal/adapters/inference/card_check.py",
+          "src/eli_creation/adapters/inference/card_check.py"
+        ],
+        [
           "src/eli_legal/adapters/inference/gpu_runtime.py",
           "src/eli_creation/adapters/inference/gpu_runtime.py"
         ],
@@ -437,7 +441,7 @@
           [
             {
               "why": "the model is always the studio's own, given by the engine; ELI's broker belongs to ELI v3",
-              "old": "NO_MODEL = \"no model is loaded, and the coding agent needs one to write code\"\n\n\ndef _broker_generate(prompt: str, *, system: str = \"\", max_tokens: int = 2000,\n                     temperature: float = 0.2) -> str:\n    \"\"\"Ask ELI's local inference broker. Each coding call wants a fixed shape (a JSON plan, bare code, a critique,\n    a test file), so the model answers without reasoning first.\"\"\"\n    try:\n        from eli.cognition.inference_broker import get_broker\n        broker = get_broker()\n    except Exception as exc:\n        log.debug(f\"[CODE_AGENT] broker unavailable: {exc}\")\n        return \"\"\n    from eli.cognition.gguf_inference import force_no_think as _answer_only\n    with _answer_only():\n        for kwargs in ({\"system\": system, \"max_tokens\": max_tokens, \"temperature\": temperature},\n                       {\"max_tokens\": max_tokens, \"temperature\": temperature},\n                       {}):\n            try:\n                return broker.infer(prompt, **kwargs) or \"\"\n            except TypeError:\n                continue\n            except Exception as exc:\n                log.debug(f\"[CODE_AGENT] broker.infer failed: {exc}\")\n                return \"\"\n    return \"\"\n\n\n",
+              "old": "NO_MODEL = \"no model is loaded, and the coding agent needs one to write code\"\n\n\ndef _broker_generate(prompt: str, *, system: str = \"\", max_tokens: int = 2000,\n                     temperature: float = 0.2) -> str:\n    \"\"\"Ask ELI's local inference broker. Each coding call wants a fixed shape (a JSON plan, bare code, a critique,\n    a test file), so the model answers without reasoning first.\"\"\"\n    try:\n        from eli.cognition.inference_broker import get_broker\n        broker = get_broker()\n    except Exception as exc:\n        log.debug(f\"[CODE_AGENT] broker unavailable: {exc}\")\n        return \"\"\n    from eli.cognition.gguf_inference import force_no_think as _answer_only\n    follows = {\"on_text\": watched().piece} if watched() is not None else {}\n    with _answer_only():\n        for kwargs in ({\"system\": system, \"max_tokens\": max_tokens, \"temperature\": temperature, **follows},\n                       {\"max_tokens\": max_tokens, \"temperature\": temperature},\n                       {}):\n            try:\n                return broker.infer(prompt, **kwargs) or \"\"\n            except TypeError:\n                continue\n            except Exception as exc:\n                log.debug(f\"[CODE_AGENT] broker.infer failed: {exc}\")\n                return \"\"\n    return \"\"\n\n\n",
               "new": ""
             },
             {
@@ -466,6 +470,10 @@
               "new": ""
             }
           ]
+        ],
+        [
+          "eli/coding/watch.py",
+          "src/eli_creation/coding/watch.py"
         ],
         [
           "eli/coding/budget.py",

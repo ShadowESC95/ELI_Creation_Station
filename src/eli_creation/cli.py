@@ -106,6 +106,21 @@ def cmd_hardware(_args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_gpu(args: argparse.Namespace) -> int:
+    from eli_creation.adapters.inference import gpu_runtime, hardware
+
+    if args.gpu_cmd == "probe":  # run by the program itself, in a process of its own
+        return gpu_runtime.probe(args.folder)
+    if args.gpu_cmd == "install":
+        pack = gpu_runtime.install(Path(args.file))
+        ok, why = gpu_runtime.verify(pack, again=True)
+        print(f"{pack.describe()}: " + ("used from the next start" if ok else f"not used: {why}"))
+        return 0 if ok else 1
+    machine = hardware.detect(force=True)
+    print(json.dumps({"machine": machine.as_dict() | {"summary": machine.describe()}} | gpu_runtime.status(), indent=2))
+    return 0
+
+
 def cmd_models(args: argparse.Namespace) -> int:
     from eli_creation.layout import layout
     from eli_creation.models import catalogue, folders
@@ -216,6 +231,12 @@ def parser() -> argparse.ArgumentParser:
     bs.add_parser("show")
 
     sub.add_parser("hardware", help="this machine, its tier, what each feature needs").set_defaults(func=cmd_hardware)
+    gpu = sub.add_parser("gpu", help="the graphics card and the llama.cpp that uses it")
+    gpu.set_defaults(func=cmd_gpu)
+    gs = gpu.add_subparsers(dest="gpu_cmd", required=True)
+    gs.add_parser("status", help="this machine, the llama.cpp in use, the graphics packs found")
+    gs.add_parser("install", help="install a graphics pack from a file on this machine").add_argument("file")
+    gs.add_parser("probe").add_argument("folder")
     m = sub.add_parser("models", help="the models known, and their folders")
     m.set_defaults(func=cmd_models, models_cmd="list")
     m.add_argument("models_cmd", nargs="?", choices=["list", "folders"], default="list")

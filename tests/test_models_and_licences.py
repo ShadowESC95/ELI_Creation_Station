@@ -47,3 +47,16 @@ def test_the_models_folder_has_a_folder_for_every_kind(tmp_path: Path):
     for spec in catalogue.load().models:
         for task in spec.tasks:
             assert folders.folder_for_task(task).name != "other", f"{spec.id}: no folder for {task}"
+
+
+def test_the_program_has_the_command_it_tests_the_graphics_card_with(tmp_path):
+    """It asked itself for one it did not have, and no graphics card was ever used."""
+    import os
+    import subprocess
+    from pathlib import Path
+
+    from eli_creation.adapters.inference import gpu_runtime
+
+    asked = subprocess.run([*gpu_runtime._own_command(), "gpu", "probe", str(tmp_path)], capture_output=True, text=True,
+                           env=os.environ | {"PYTHONPATH": str(Path(__file__).parents[1] / "src")}, timeout=120)
+    assert "invalid choice" not in asked.stderr and "usage:" not in asked.stderr

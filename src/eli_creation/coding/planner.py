@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/planner.py @ df53b7a509. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/planner.py @ 58f90f2882. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Structured decomposition — planner / implementer separation.
 
 `plan_task` decomposes a coding task into an explicit approach + ordered steps
@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable, List, Optional
 
+from eli_creation.coding.watch import writing
 from logging import getLogger as get_logger
 
 log = get_logger(__name__)
@@ -120,10 +121,11 @@ def implement(task: str, plan: Optional[Plan], generate: GenerateFn, *,
         parts.append("\nPREVIOUS ATTEMPT FEEDBACK (fix specifically):\n" + feedback[:1500])
     parts.append("\n" + _IMPLEMENT_RULES.format(lang=language))
     prompt = "\n".join(parts)
-    raw = generate(
-        prompt,
-        system=(f"You are an expert {language} engineer. Output only raw {language} "
-                "code, no markdown, no commentary."),
-        max_tokens=max_tokens, temperature=temperature,
-    ) or ""
+    with writing("Correcting it" if feedback else "Writing the code"):
+        raw = generate(
+            prompt,
+            system=(f"You are an expert {language} engineer. Output only raw {language} "
+                    "code, no markdown, no commentary."),
+            max_tokens=max_tokens, temperature=temperature,
+        ) or ""
     return _strip_code_fences(raw)

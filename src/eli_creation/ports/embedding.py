@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/ports/embedding.py @ 64e51a61ac. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/ports/embedding.py @ 0c29a3b556. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 from __future__ import annotations
 
 from collections.abc import Sequence

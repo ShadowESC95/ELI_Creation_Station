@@ -3,6 +3,10 @@ ELI Creation Station: platform content, images, video, games and code, made on t
 
 **@TAG@: the Mac apps open on the Macs they are for.** They were built for the build machine's own macOS 15, and an older Mac refused them. They are now built for macOS 14 on Apple silicon and macOS 13.5 on Intel, an older Mac is told so in plain words, and a release is published only once macOS has opened the finished download on both kinds of Mac.
 
+**The main model runs on your graphics card.** On Windows and Linux it ran on the processor in every version before this one: the program asked itself to test the card with a command it did not have. NVIDIA, AMD, Intel and built-in graphics and both kinds of Mac are used now, each card first compared with the processor on your own computer. The first use takes up to half a minute longer for this, once. Tried on two NVIDIA cards; no AMD or Intel card has been tried yet.
+
+**The Coding studio works on its own,** with no ELI v3 on the computer. On a Mac, ELI says so when macOS keeps the windows out of what it may see of the screen.
+
 ## Which file
 
 | Your system | Download |

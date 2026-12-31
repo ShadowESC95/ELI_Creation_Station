@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/cost.py @ df53b7a509. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/cost.py @ 58f90f2882. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Cost estimation + the "should this run in the background?" decision.
 
 Deterministic estimator: heavy work (deep search, multi-component DAG builds, simulations,

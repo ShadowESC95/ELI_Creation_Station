@@ -70,16 +70,17 @@ jobs:
           ELI_SDK_TOKEN: ${{ secrets.ELI_SDK_TOKEN }}
       - name: Install from source (Linux, macOS)
         if: runner.os != 'Windows'
-        run: PYTHON=python ./install.sh --no-models
+        run: PYTHON=python ./install.sh
       - name: Install from source (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: ./install.ps1 -NoModels
+        run: ./install.ps1
       - name: What was installed runs (Linux, macOS)
         if: runner.os != 'Windows'
         run: |
           ~/.local/bin/eli-creation --version
           ~/.local/bin/eli-creation selftest
+          ~/.local/bin/eli-creation gpu status | tee /dev/stderr | grep -q "\"version\": \"$(python scripts/fetch_gpu_pack.py --version)\""
       - name: What was installed runs (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -89,6 +90,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "eli-creation did not start" }
           & $Eli selftest
           if ($LASTEXITCODE -ne 0) { throw "the self-test failed" }
+          $Status = (& $Eli gpu status | Out-String | ConvertFrom-Json)
+          $Want = (python scripts/fetch_gpu_pack.py --version)
+          if (-not $Status.in_use.available -or $Status.in_use.version -ne $Want) { throw "llama.cpp $Want is not installed: $($Status.in_use.summary)" }
       - name: It uninstalls and keeps the data (Linux, macOS)
         if: runner.os != 'Windows'
         run: |
