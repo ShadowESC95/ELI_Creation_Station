@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/__init__.py @ 58f90f2882. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/__init__.py @ 12952f6ae9. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """ELI coding agent: code generation, analysis and repair.
 
 Implements:

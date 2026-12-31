@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: packaging/windows/wizard_images.py @ 0c29a3b556. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: packaging/windows/wizard_images.py @ 0bbd2fdd60. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """The pictures on the pages of the Windows installer, from the program's own icon.
 
     python packaging/windows/wizard_images.py ICON.png OUTPUT_FOLDER

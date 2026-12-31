@@ -58,3 +58,18 @@ def test_the_programs_own_way_to_run_a_file_is_pythons(tmp_path: Path):
     main.write_text("raise ValueError('no')\n", encoding="utf-8")
     out = _python(str(main))
     assert out.returncode == 1 and "Traceback" in out.stderr and out.stderr.strip().endswith("ValueError: no")
+
+
+def test_code_written_on_a_mac_may_read_the_whole_app_it_is_run_by(tmp_path, monkeypatch):
+    """The app's Python files are beside its program's folder: from the home folder, no code started."""
+    import os
+
+    from eli_creation.coding import subprocess_sandbox as box
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    program = tmp_path / "Applications" / "ELI Creation Station.app" / "Contents" / "MacOS" / "eli-creation"
+    program.parent.mkdir(parents=True)
+    program.write_text("#!/bin/sh\n")
+    program.chmod(0o755)
+    if os.name != "nt":
+        assert os.path.realpath(program.parents[1]) in box._executable_paths([str(program), "_python"])

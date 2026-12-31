@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/system_libraries.py @ 0c29a3b556. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/system_libraries.py @ 0bbd2fdd60. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """System libraries the desktop toolkit needs and cannot carry.
 
 Qt comes with the application. A few libraries it loads belong to the operating system: OpenGL

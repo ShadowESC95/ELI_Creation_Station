@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/plugins/subprocess_sandbox.py @ 58f90f2882. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/plugins/subprocess_sandbox.py @ 12952f6ae9. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Containment for child processes (MCP servers), which netguard cannot reach.
 
 On Linux, bubblewrap (unprivileged, as Flatpak uses):
@@ -239,8 +239,8 @@ def _executable_paths(argv: Sequence[str]) -> List[str]:
     if exe:
         add(os.path.dirname(os.path.realpath(exe)))
         parent = os.path.dirname(os.path.dirname(os.path.realpath(exe)))
-        if parent and os.path.isdir(os.path.join(parent, "lib")):
-            add(parent)
+        if parent and (os.path.isdir(os.path.join(parent, "lib")) or parent.endswith(".app/Contents")):
+            add(parent)   # a Mac app's files are beside the folder its program is in
     add(getattr(sys, "prefix", None))
     add(getattr(sys, "base_prefix", None))
     for candidate in (".nvm", ".local/share/uv", ".local/bin", ".npm", ".cache/uv",
