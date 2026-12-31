@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/verification.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/verification.py @ df53b7a509. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Gates, scores and tests for coding candidates.
 
 verify_candidate takes a candidate through syntax, lint, a run and its tests, in that order. One stopped at a gate

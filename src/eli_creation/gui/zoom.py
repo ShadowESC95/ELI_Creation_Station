@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/gui/zoom.py @ 4b88cb3bc7. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/gui/zoom.py @ 64e51a61ac. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """Make everything in the application larger or smaller, for anyone who finds it hard to read.
 
 Ctrl and + (or =) zooms in, Ctrl and - zooms out, Ctrl and 0 returns to normal size, and Ctrl

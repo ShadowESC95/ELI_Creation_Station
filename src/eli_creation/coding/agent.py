@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/agent.py @ 0ec31e330a. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/agent.py @ df53b7a509. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """The coding agent. solve(task) plans, writes a first implementation, writes tests for it, then searches for a
 better one (every candidate is run, failures are looked up in the bug memory and fixes recorded), and returns the best
 verified candidate with how it was found. It reaches the model through `generate`, ELI's local inference broker
