@@ -32,9 +32,10 @@ Write-Host "Creating a private Python environment in $Prefix ..."
 & $Py -m venv (Join-Path $Prefix "venv")
 $VenvPy = Join-Path $Prefix "venv\Scripts\python.exe"
 & $VenvPy -m pip install --quiet --upgrade pip
-$Extras = if ($NoGui) { "gguf" } else { "all" }
+$Extras = if ($NoGui) { "packs" } else { "all" }
 Write-Host "Installing ELI Creation Station and what it needs ..."
-& $VenvPy -m pip install --quiet -c (Join-Path $Root "requirements.lock.txt") "$Root[$Extras,packs]"
+$Sdk = & $VenvPy (Join-Path $Root "scripts\fetch_eli_sdk.py") --address
+& $VenvPy -m pip install --quiet -c (Join-Path $Root "requirements.lock.txt") $Sdk "$Root[$Extras,packs]"
 if ($LASTEXITCODE -ne 0) { throw "installation failed" }
 
 # llama.cpp runs GGUF model files in process: the engine ELI Creation Station is built and tested with, which

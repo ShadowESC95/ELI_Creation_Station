@@ -20,7 +20,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --prefix) PREFIX="$2"; shift 2 ;;
     --bin-dir) BIN="$2"; shift 2 ;;
-    --no-gui) EXTRAS="gguf"; shift ;;
+    --no-gui) EXTRAS="packs"; shift ;;
     --no-models) MODELS=0; shift ;;
     --uninstall) MODE="uninstall"; shift ;;
     -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -67,7 +67,8 @@ if [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "x86_64" ]; then
   export OPENSSL_DIR="$(brew --prefix openssl@3)" OPENSSL_STATIC=1
 fi
 echo "Installing ELI Creation Station and what it needs ..."
-"$PREFIX/venv/bin/python" -m pip install --quiet -c "$ROOT/requirements.lock.txt" "$ROOT[$EXTRAS]"
+SDK="$("$PREFIX/venv/bin/python" "$ROOT/scripts/fetch_eli_sdk.py" --address)"
+"$PREFIX/venv/bin/python" -m pip install --quiet -c "$ROOT/requirements.lock.txt" "$SDK" "$ROOT[$EXTRAS,packs]"
 
 # Qt needs a few libraries that belong to the system (OpenGL, X11 and Wayland pieces). A desktop
 # has them; a minimal system does not, and the desktop application would not start. All of them

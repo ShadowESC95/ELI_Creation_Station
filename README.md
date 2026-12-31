@@ -106,8 +106,9 @@ eli-creation hardware           # this machine, its tier, what each feature need
 On an Intel Mac, `install.sh` needs Homebrew (https://brew.sh): cryptography publishes no ready-made
 build for Intel Macs, so the installer compiles it, with Rust and OpenSSL from Homebrew.
 
-For development: `python -m venv .venv && .venv/bin/pip install -e ".[dev,all]"` (eli-sdk is
-private: `scripts/fetch_eli_sdk.py`), then `pytest`, `ruff check src tests`, `mypy`.
+For development: `python -m venv .venv`, then
+`.venv/bin/pip install "$(python scripts/fetch_eli_sdk.py --address)" -e ".[dev,all,packs]"` (eli-sdk is on GitHub,
+not on PyPI), then `pytest`, `ruff check src tests`, `mypy`.
 
 ## Made from ELI's own code
 

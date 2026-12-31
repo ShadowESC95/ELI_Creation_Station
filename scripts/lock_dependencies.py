@@ -118,7 +118,7 @@ def make() -> int:
         raise SystemExit("needs uv (https://docs.astral.sh/uv/) to resolve for every system and Python")
     wheels = os.environ.get("ELI_SDK_WHEELS") or str(Path.home() / "Desktop" / "eli-sdk" / "dist")
     if not Path(wheels).is_dir():
-        raise SystemExit(f"eli-sdk is private: set ELI_SDK_WHEELS to the folder with its wheel ({wheels} is not one)")
+        raise SystemExit(f"eli-sdk is not on PyPI: set ELI_SDK_WHEELS to the folder with its wheel ({wheels} is not one)")
     cmd = [uv, "pip", "compile", "--universal", "--python-version", OLDEST_PYTHON, "--no-header",
            "--quiet", "--find-links", wheels, str(PYPROJECT)]
     for extra in EXTRAS:

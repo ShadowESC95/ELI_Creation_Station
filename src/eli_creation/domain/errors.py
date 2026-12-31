@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/domain/errors.py @ 0bbd2fdd60. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/domain/errors.py @ 174349b38e. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 class EliCreationError(Exception):
     """Base domain error."""
 

@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/adapters/inference/card_check.py @ 0bbd2fdd60. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/adapters/inference/card_check.py @ 174349b38e. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """Whether a graphics card gives the answers the processor gives.
 
 A card can load a model, take every layer and write nonsense, or end the program at its first
