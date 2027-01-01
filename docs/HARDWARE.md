@@ -35,5 +35,7 @@ registry; macOS's system_profiler. Free memory is read when a model is placed, n
 |---|---|
 | Linux, NVIDIA (two RTX 2060 SUPER) | Probed, tiered (T2), the self-test and the window run |
 | Processor only (CI runners, Linux, Windows, macOS) | The test suite and the self-test, by CI |
-| AMD, Intel, Apple silicon graphics | Written from the vendors' interfaces and ELI's probes; not yet run on hardware |
+| The main model on a graphics card | NVIDIA, through CUDA and Vulkan; each card is compared with the processor on the computer itself before it is used |
+| Apple silicon and Intel Macs | The finished app opened and self-tested on GitHub's Macs of both kinds; no person's Mac yet |
+| AMD and Intel graphics | Written from the vendors' interfaces and ELI's probes; not yet run on hardware |
 | A specialist model on a graphics card | The worker and its protocol run with a stand-in model; the diffusers adapter is not yet run on a card |

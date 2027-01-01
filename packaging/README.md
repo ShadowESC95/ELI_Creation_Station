@@ -14,7 +14,7 @@ checksums and notes from `packaging/release_notes.md`, to a draft release for a 
 publish.
 
 All packaged builds use `packaging/pyinstaller/eli_creation.spec`: one folder holding two programs,
-`eli-creation` (command line and server) and `eli-creation-gui` (desktop application).
+`eli-creation` (command line) and `eli-creation-gui` (desktop application).
 
 ## Rules every installer follows
 
@@ -30,7 +30,7 @@ All packaged builds use `packaging/pyinstaller/eli_creation.spec`: one folder ho
 The AppImage is made with `appimagetool`, taken from `$APPIMAGETOOL`, the `PATH` or
 `build/tools`. If it is nowhere, the build downloads it from the AppImage project; set
 `NO_DOWNLOAD=1` to forbid that and skip the AppImage. With no arguments the AppImage opens the
-desktop application; with arguments it is the command line and server.
+desktop application; with arguments it is the command line.
 
 ## Things a release still needs
 
@@ -40,7 +40,7 @@ desktop application; with arguments it is the command line and server.
   or block. Signing needs the publisher's own certificates: see the variables named at the top of
   `windows/build.ps1` and `macos/build.sh`.
 - **A licence.** `LICENSE` (the ELI End User Licence Agreement and the ELI Creation Station Product Schedule)
-  is included in every build. An installed copy asks for a licence key on first start.
+  is included in every build. Every copy runs for seven days from its first use before it needs a key.
 - **Third-party licences.** `scripts/third_party_notices.py` regenerates
   `THIRD_PARTY_NOTICES.md` from the build environment at every build. Qt and PySide6 are LGPL-3.0:
   they are shipped as separate, replaceable library files and must stay that way.

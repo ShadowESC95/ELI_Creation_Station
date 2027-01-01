@@ -32,18 +32,17 @@ sense (an installer, a wheel) is a third meaning; this document calls those inst
 | Checksums | `SHA256SUMS` | the same | `SHA256SUMS.txt` |
 | Supply chain | CycloneDX SBOM + pip-audit gate with written exceptions | the same | none |
 | Privacy gate | none | ELI VR's (`scripts/check_release.py`) | `tools/make_release.py` |
-| Proof it runs | `eli-legal demo` on every frozen build; the window opened and typed into | `eli-creation selftest`; the same window test | a headless start; with and without a licence |
-| Licence in CI | an ELI Legal key secret | none needed: the self-test needs no licence, and the window opens on the seven-day trial | trial, tampered trial, and a key secret (branch `licence-trial-parity`) |
+| Proof it runs | `eli-legal demo` on every frozen build; the window opened and typed into | `eli-creation selftest`; the same window test | a headless start, with and without a licence; the finished Mac app opened on both kinds of Mac |
+| Licence in CI | an ELI Legal key secret | none needed: the self-test needs no licence, and the window opens on the seven-day trial | trial, tampered trial, and a key secret |
 | Publishing | a draft release for a person to publish | the same | published at once |
-| Registers with ELI v3 on install | yes (`bundle register --if-eli-v3`); removed on uninstall | the same | only by hand (`eli-vr bundle register`) |
+| Registers with ELI v3 on install | yes (`bundle register --if-eli-v3`); removed on uninstall | the same | by itself at each start where ELI v3 is installed; by hand with `eli-vr bundle register` |
 
 ## To make ELI VR follow the same process
 
 1. Name the AppImage `ELI_VR-<v>-linux-x86_64.AppImage` and the checksums file `SHA256SUMS`.
 2. Publish releases as drafts.
 3. Add the SBOM and audit step for the Python side and the Rust helper (`cargo audit`).
-4. Register with ELI v3 when installed, as ELI Legal's installers do.
-5. Run the release privacy gate in ELI Legal and Creation Station too (done here).
+4. Run the release privacy gate in ELI Legal and Creation Station too (done here).
 
 ## What each repository needs
 

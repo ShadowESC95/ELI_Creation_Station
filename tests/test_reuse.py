@@ -34,6 +34,17 @@ def test_the_copies_match_their_originals_where_the_products_are_beside_this_che
     assert out.returncode == 0, out.stderr
 
 
+def test_the_document_says_what_the_manifest_and_the_lock_hold():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import sync_reused
+    finally:
+        sys.path.pop(0)
+    written = sync_reused.document(json.loads(sync_reused.MANIFEST.read_text(encoding="utf-8")),
+                                   json.loads(sync_reused.LOCK.read_text(encoding="utf-8")))
+    assert sync_reused.DOCUMENT.read_text(encoding="utf-8") == written
+
+
 def test_eli_v3_is_reached_only_through_the_allowed_modules():
     from eli_creation.adapters.eli_v3.compat import ALLOWED_HOST_MODULES
 

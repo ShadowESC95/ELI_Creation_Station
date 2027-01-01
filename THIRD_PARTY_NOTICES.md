@@ -7,15 +7,22 @@ distribution; an installer must ship them.
 
 | Component | Version | Licence it declares |
 |---|---|---|
-| cryptography | 46.0.5 | Apache-2.0 OR BSD-3-Clause |
+| cffi | 2.1.1 | MIT-0 |
+| cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause |
+| diskcache | 5.6.3 | Apache Software License |
 | eli-sdk | 1.3.0 | Apache-2.0 |
-| numpy | 2.3.5 | BSD License |
-| pillow | 12.1.1 | MIT-CMU |
-| psutil | 7.1.0 | BSD-3-Clause |
-| PySide6_Addons | 6.10.2 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
-| PySide6_Essentials | 6.10.2 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
-| shiboken6 | 6.10.2 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
-| Python | 3.14.4 | PSF-2.0 |
+| Jinja2 | 3.1.6 | BSD License |
+| llama_cpp_python | 0.3.38.4 | MIT |
+| MarkupSafe | 3.0.4 | BSD-3-Clause |
+| numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
+| pillow | 13.0.0 | MIT-CMU |
+| psutil | 7.2.2 | BSD-3-Clause |
+| pycparser | 3.12 | BSD-3-Clause |
+| PySide6_Addons | 6.12.0 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
+| PySide6_Essentials | 6.12.0 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
+| shiboken6 | 6.12.0 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |
+| typing_extensions | 4.16.0 | PSF-2.0 |
+| Python | 3.12.12 | PSF-2.0 |
 
 ## Qt and PySide6
 
@@ -48,12 +55,13 @@ licensed by its maker. Where none is present the video is written as MPEG-4 Part
 sound by FFmpeg's own encoders. Whether any patent applies to that fallback where a copy is
 sold is a matter for the distributor's own advice. No GPL encoder (x264, x265) is shipped.
 
-## The graphics pack
+## The engine that runs models
 
-The Linux and Windows installers carry a graphics pack: llama.cpp for Python (llama-cpp-python, MIT,
-its licence inside the pack) built with llama.cpp's Vulkan backend, so a model can run on any maker's
-graphics card. It is the file published with ELI (packaging/gpu_packs.json gives its name and
-SHA-256), unchanged. It uses the computer's own Vulkan loader and graphics driver, which are not shipped.
+llama.cpp for Python (llama-cpp-python, MIT) is the build published with ELI, unchanged;
+packaging/gpu_packs.json gives each file's name and SHA-256. The licences of llama.cpp and of
+what it compiles in are inside it. On a Mac with an Intel processor it holds MoltenVK
+(Apache-2.0, The Brenwill Workshop Ltd.), which carries Vulkan to the graphics card. Elsewhere
+it uses the computer's own Vulkan loader and graphics driver, which are not shipped.
 
 ## The program that packages it
 

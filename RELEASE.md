@@ -20,7 +20,7 @@ Maintainer: **ShadowESC95/ELI_Creation_Station** on GitHub. The process is ELI L
 
 4. **Dry run**: Actions → **release** → **Run workflow** builds and tests every installer and
    publishes nothing.
-5. **Tag**: `git tag -a v0.1.0 -m "ELI Creation Station 0.1.0" && git push origin v0.1.0`. The
+5. **Tag**: `git tag -a v<version> -m "ELI Creation Station <version>" && git push origin v<version>`. The
    workflow attaches every installer, the SBOM and `SHA256SUMS` to a **draft** release for a person
    to publish.
 
