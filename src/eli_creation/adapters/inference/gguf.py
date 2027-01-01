@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/adapters/inference/gguf.py @ 39a86ae937. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/adapters/inference/gguf.py @ 80ddacc8f9. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """GGUF models run in this process with llama.cpp, as ELI v2 and v3 run them.
 
 Nothing leaves the machine: the model file is read from disk and llama.cpp runs on this
@@ -36,7 +36,7 @@ from eli_creation.adapters.inference import (
 )
 from eli_creation.adapters.inference.answer_only import answer_only
 from eli_creation.domain.errors import InferenceUnavailable, InvalidInput
-from eli_creation.paths import data_roots
+from eli_creation.paths import data_roots, eli_folders
 
 # A reasoning model's working, closed or cut off by the token limit, is never part of the answer.
 _THINK = re.compile(r"<think>.*?(?:</think>\s*|\Z)", re.S | re.I)
@@ -465,8 +465,8 @@ def model_folders(extra: str = "", home: Path | None = None) -> list[tuple[str, 
     for var in ("ELI_CREATION_MODELS_DIR", "ELI_MODELS_DIR"):
         if os.environ.get(var):
             out.append((var, Path(os.environ[var]).expanduser()))
-    for root in data_roots("ELI_v3"):
-        out.append(("ELI v3", root / "models"))
+    for root in eli_folders():
+        out.append((f"ELI v{root.name[5:]}", root / "models"))
     if os.environ.get("ELI_V3_ROOT"):
         out.append(("ELI v3", Path(os.environ["ELI_V3_ROOT"]) / "models"))
     for root in data_roots("ELI_v2"):

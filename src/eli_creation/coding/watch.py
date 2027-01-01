@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/watch.py @ 7adcae2eab. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/watch.py @ 8128fcf8c3. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Someone following the coding agent while it works: each stage in words, the code as it is written, and their Stop."""
 from __future__ import annotations
 

@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 import time
 import urllib.error
 import urllib.request
@@ -28,37 +27,36 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from eli_creation.paths import eli_folders, is_eli
+
 DEFAULT_PORT = 8081
 REMEMBERED = 20  # seconds an answer to "is ELI v3 there?" is good for
 _cache: dict[str, Any] = {"at": 0.0, "found": None}
 
 
-def v3_folder() -> Path:
-    """ELI v3's own per-user folder, where its running server leaves ``server.json``."""
-    if os.environ.get("ELI_V3_HOME"):
-        return Path(os.environ["ELI_V3_HOME"]).expanduser()
-    if os.name == "nt":
-        base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
-    elif sys.platform == "darwin":
-        base = Path.home() / "Library" / "Application Support"
-    else:
-        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-    return base / "ELI_v3"
+def _homes() -> list[Path]:
+    """Where a running ELI leaves ``server.json``: the folder of every ELI from v3 on, or the one named."""
+    named = os.environ.get("ELI_V3_HOME")
+    return [Path(named).expanduser()] if named else eli_folders()
+
+
+def _told_ports() -> list[int]:
+    """The ports the ELIs on this machine say they serve on, the newest ELI's first."""
+    ports: list[int] = []
+    for home in _homes():
+        try:
+            note = json.loads((home / "server.json").read_text(encoding="utf-8"))
+            if is_eli(note.get("product")) and int(note.get("port") or 0):
+                ports.append(int(note["port"]))
+        except (OSError, ValueError, TypeError, AttributeError):
+            continue
+    return ports
 
 
 def _ports() -> list[int]:
-    ports: list[int] = []
     env = os.environ.get("ELI_V3_PORT") or os.environ.get("ELI_API_PORT")
-    if env and env.isdigit():
-        ports.append(int(env))
-    try:
-        note = json.loads((v3_folder() / "server.json").read_text(encoding="utf-8"))
-        if note.get("product") == "eli_v3" and int(note.get("port") or 0):
-            ports.append(int(note["port"]))
-    except (OSError, ValueError, TypeError):
-        pass
-    ports.append(DEFAULT_PORT)
-    return list(dict.fromkeys(ports))
+    given = [int(env)] if env and env.isdigit() else []
+    return list(dict.fromkeys([*given, *_told_ports(), DEFAULT_PORT]))
 
 
 @dataclass(frozen=True)
@@ -130,7 +128,7 @@ def find(*, fresh: bool = False, timeout: float = 0.6) -> EliV3 | None:
         try:
             with urllib.request.urlopen(base + "/api", timeout=timeout) as reply:  # noqa: S310 - loopback only
                 about = json.loads(reply.read().decode("utf-8") or "{}")
-            if isinstance(about, dict) and about.get("product") == "eli_v3":  # ELI v2 answers here too
+            if isinstance(about, dict) and is_eli(about.get("product")):  # ELI v2 answers here too
                 found = EliV3(base, _token())
                 break
         except (OSError, ValueError, urllib.error.URLError):

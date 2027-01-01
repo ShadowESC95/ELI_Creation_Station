@@ -83,3 +83,20 @@ def test_register_and_unregister_this_copy(tmp_path: Path):
     assert bundle.unregister(tmp_path, this_copy=True) == [path]
     assert not path.exists()
     assert os.path.basename(str(bundle.v3_bundle_dirs()[0])) == "bundles"
+
+
+def test_every_eli_from_v3_on_is_found_and_v2_is_not(tmp_path: Path, monkeypatch):
+    from eli_creation import eli_link
+    from eli_creation.paths import data_roots
+    for key in ("ELI_V3_HOME", "ELI_V3_PORT", "ELI_API_PORT", "ELI_DATA_DIR"):
+        monkeypatch.delenv(key, raising=False)
+    for key in ("HOME", "USERPROFILE", "XDG_DATA_HOME", "LOCALAPPDATA"):
+        monkeypatch.setenv(key, str(tmp_path))
+    base = data_roots("ELI_v3")[0].parent
+    for name, port in (("ELI_v2", 9002), ("ELI_v3", 9003), ("ELI_v4", 9004)):
+        (base / name).mkdir(parents=True)
+        (base / name / "server.json").write_text(json.dumps({"product": name.lower(), "port": port}))
+    assert eli_link._told_ports() == [9004, 9003]
+    bundle.register()
+    assert [p.parents[1].name for p in bundle.unregister()] == ["ELI_v4", "ELI_v3"]
+    assert "below" not in bundle.describe()["core"]

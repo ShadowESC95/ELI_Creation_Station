@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/sandbox.py @ 7adcae2eab. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/sandbox.py @ 8128fcf8c3. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Bounded, contained execution substrate for ELI's coding agent.
 
 Runs candidate code (or a test) in a separate process, never in-process: temp working dir,

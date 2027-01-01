@@ -32,7 +32,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from eli_creation.paths import data_roots
+from eli_creation.paths import eli_folders
 
 
 @dataclass(frozen=True)
@@ -110,7 +110,7 @@ def shared_folders(task: str) -> list[Path]:
     """ELI v3's model folders of the same kind on this machine: read, never written."""
     folder = folder_for_task(task)
     out = []
-    for root in data_roots("ELI_v3"):
+    for root in eli_folders():
         for sub in folder.eli_v3:
             path = root / "models" / sub if sub else root / "models"
             if path.is_dir() and path not in out:

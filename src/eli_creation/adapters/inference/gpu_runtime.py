@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/adapters/inference/gpu_runtime.py @ 39a86ae937. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/adapters/inference/gpu_runtime.py @ 80ddacc8f9. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """A llama.cpp that can use the graphics card.
 
 The llama.cpp inside ELI Creation Station is the one ELI v3 uses: one build for each kind of computer, which
@@ -41,7 +41,7 @@ from typing import Any
 
 from eli_creation.adapters.inference import card_check, hardware
 from eli_creation.domain.errors import InvalidInput
-from eli_creation.paths import data_roots, runtime_dir
+from eli_creation.paths import data_roots, eli_folders, runtime_dir
 
 log = logging.getLogger(__name__)
 
@@ -145,8 +145,8 @@ def installed() -> list[Pack]:
     places: list[tuple[str, Path]] = [("ELI Creation Station", own_dir())]
     if os.environ.get("ELI_V3_ROOT"):
         places.append(("ELI v3", Path(os.environ["ELI_V3_ROOT"]) / "runtime" / "gpu"))
-    for app, origin in (("ELI_v3", "ELI v3"), ("ELI_v2", "ELI v2")):
-        places += [(origin, root / "runtime" / "gpu") for root in data_roots(app)]
+    places += [(f"ELI v{root.name[5:]}", root / "runtime" / "gpu") for root in eli_folders()]
+    places += [("ELI v2", root / "runtime" / "gpu") for root in data_roots("ELI_v2")]
     found: dict[Path, Pack] = {}
     for origin, path in places:
         pack = _pack_at(path, origin) if path.is_dir() else None
