@@ -24,6 +24,8 @@ from typing import Any
 from eli_creation import PRODUCT, TITLE, __version__
 from eli_creation.layout import DATA_FOLDER
 from eli_creation.paths import eli_folders
+from eli_creation.work import WORK
+from eli_creation.work import command as work_command
 
 CONTRACT = 1
 _ICON = Path(__file__).resolve().parent / "gui" / "assets" / "eli_creation_256.png"
@@ -45,6 +47,7 @@ def describe() -> dict[str, Any]:
         "launch": "eli_creation.bundle:launch",
         # opened as a program of its own, it reaches ELI's model, voice and hearing over ELI's local server
         "needs": ["server"],
+        "work": list(WORK),  # what ELI can ask for (work.py)
         "requires_core": ">=3.0",
         # contract 2 (eli-sdk docs/bundles.md)
         "core": {"min": "3.0"},
@@ -108,7 +111,7 @@ def v3_bundle_dirs() -> list[Path]:
 
 def register(target: Path | None = None) -> Path:
     """Tell ELI v3 where this copy is, so it can offer to open it. Writes one small file."""
-    record = {**describe(), "command": own_command(), "launch": ""}
+    record = {**describe(), "command": own_command(), "work_command": work_command(), "launch": ""}
     written = []
     for folder in [target] if target else [folder / "bundles" for folder in eli_folders()]:
         folder.mkdir(parents=True, exist_ok=True)

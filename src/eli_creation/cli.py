@@ -5,6 +5,7 @@
     eli-creation bundle register [--if-eli-v3] | unregister [--this-copy] | show
     eli-creation hardware                 this machine, its tier, and what each feature needs
     eli-creation models [list | folders]  the models known, and where their files go
+    eli-creation work FILE                do what ELI v3 asks, written in a file (ELI v3 runs this)
     eli-creation selftest                 make an image, an edit and an animatic, run a program; check the ledger
     eli-creation --version
 
@@ -181,6 +182,12 @@ def cmd_selftest(_args: argparse.Namespace) -> int:
     return 0 if passed else 1
 
 
+def cmd_work(args: argparse.Namespace) -> int:
+    from eli_creation.work import do
+
+    return do(args.file)
+
+
 def cmd_worker(_args: argparse.Namespace) -> int:
     from eli_creation.runtimes.worker import serve
 
@@ -242,6 +249,9 @@ def parser() -> argparse.ArgumentParser:
     m.add_argument("models_cmd", nargs="?", choices=["list", "folders"], default="list")
     sub.add_parser("selftest", help="check this copy works, with no model").set_defaults(func=cmd_selftest)
     # started by the program itself, so without the help line that would list them
+    work = sub.add_parser("work", help="do what ELI v3 asks, written in a file")
+    work.add_argument("file")
+    work.set_defaults(func=cmd_work)
     sub.add_parser("_worker").set_defaults(func=cmd_worker)
     py = sub.add_parser("_python")
     py.add_argument("file")
