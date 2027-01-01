@@ -1,7 +1,7 @@
 <!-- Adapted from ELI_Legal: packaging/release_notes.md @ 3b05ccd88f. Edited for ELI Creation Station; scripts/sync_reused.py --check says when the original changes. -->
 ELI Creation Station: platform content, images, video, games and code, made on this machine, with ELI beside you on the project.
 
-**@TAG@: ELI v3 knows what you made while it was closed.** It is told when both are next open, under the day you made it, and so are the projects from before ELI v3 was installed. ELI v3 3.0.204 or newer is needed for that; until then your work waits. Your library is brought up to date by itself. Creation Station needs no ELI v3: without one, nothing changes. Settings → ELI turns the sharing off, and what you make while it is off is never told.
+**@TAG@: ask ELI v3, and Creation Station does the work.** "Compose a calm tune in Creation Station", "write posts for X and LinkedIn about our spring sale", "make a browser game about catching stars": ELI starts it, tells you how it goes, and where the result is. Pictures, posts, music, sounds, video adverts and games. ELI v3 3.0.205 or newer is needed for that. The same work runs from a terminal without ELI: `eli-creation work FILE`. Creation Station also works with ELI v4 when it comes. It needs no ELI: without one, nothing changes.
 
 ## Which file
 
