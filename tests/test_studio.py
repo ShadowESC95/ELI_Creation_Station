@@ -173,24 +173,67 @@ def test_edits_give_a_look_words_a_logo_and_a_border(studio: Studio, tmp_path: P
         assert red[0] > 200 and red[1] < 60, "the logo sits in its corner"
 
 
-def test_what_is_made_is_told_to_eli_v3_when_it_runs_here_and_never_when_switched_off(studio: Studio, eli_v3, monkeypatch):
-    import threading
+def _told(eli_v3, count: int) -> list[dict]:
+    """What ELI v3 was told, once there is that much of it."""
+    import time
 
+    until = time.monotonic() + 10
+    while len(eli_v3.heard) < count and time.monotonic() < until:
+        time.sleep(0.02)
+    return eli_v3.heard
+
+
+def test_what_is_made_is_told_to_eli_v3_when_it_runs_here_and_never_when_switched_off(studio: Studio, eli_v3):
     from eli_creation import eli_share
 
-    sent = threading.Event()
-    real = eli_share._send
-    monkeypatch.setattr(eli_share, "_send", lambda payload: (real(payload), sent.set()))
     job = studio.queue.wait(studio.submit("audio.sfx", {"effect": "whoosh", "project": "Northwind"}))
-    assert job.state == "done" and sent.wait(10)
-    told = eli_v3.heard
+    assert job.state == "done"
+    told = _told(eli_v3, 1)
     assert len(told) == 1 and told[0]["path"] == "/v1/bundles/creation/shared"
     assert told[0]["category"] == "work" and "Northwind" in told[0]["text"]
     assert told[0]["refs"]["paths"] == [str(job.assets[0].path)]
     studio.settings.share_with_eli_v3 = False
-    sent.clear()
     studio.queue.wait(studio.submit("audio.sfx", {"effect": "pop"}))
-    assert not sent.wait(1) and len(told) == 1, "switched off: ELI v3 is told nothing"
+    eli_share.catch_up(studio)
+    studio.settings.share_with_eli_v3 = True
+    eli_share.catch_up(studio)
+    assert len(told) == 1, "made while it was off: never told, not even once it is on again"
+
+
+def test_what_is_made_while_eli_v3_is_closed_is_told_when_it_opens_and_only_once(studio: Studio, eli_v3, monkeypatch):
+    import json
+    from datetime import datetime
+
+    from eli_creation import eli_link, eli_share
+
+    ports = eli_link._ports()
+    monkeypatch.setattr(eli_link, "_ports", lambda: [])
+    eli_link.forget()
+    job = studio.queue.wait(studio.submit("audio.sfx", {"effect": "whoosh", "project": "Harbour Film"}))
+    brands = studio.layout.projects / "brands"
+    brands.mkdir(parents=True, exist_ok=True)
+    (brands / "harbour-film.json").write_text(json.dumps({"name": "Harbour", "voice": "calm"}), encoding="utf-8")
+    studio.follow_eli()
+    assert not eli_v3.heard
+    monkeypatch.setattr(eli_link, "_ports", lambda: ports)
+    eli_link.forget()
+    eli_share.catch_up(studio)
+    eli_share.catch_up(studio)
+    made, brand = eli_v3.heard
+    assert made["at"] == datetime.fromisoformat(job.assets[0].created).timestamp()
+    assert brand["key"] == "brand:harbour film" and "calm" in brand["text"]
+
+
+def test_an_eli_v3_that_cannot_keep_the_day_is_told_after_its_update(studio: Studio, eli_v3):
+    from eli_creation import eli_share
+
+    about = eli_v3.gets.pop("/v1/bundles/creation/shared?limit=1")
+    studio.queue.wait(studio.submit("audio.sfx", {"effect": "whoosh"}))
+    eli_share.catch_up(studio)
+    assert not eli_v3.heard
+    eli_v3.gets["/v1/bundles/creation/shared?limit=1"] = about
+    eli_share.catch_up(studio)
+    assert len(eli_v3.heard) == 1
 
 
 def test_eli_v3_started_later_becomes_the_main_model_and_leaves_with_it(tmp_path: Path, eli_v3, monkeypatch):

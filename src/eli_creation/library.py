@@ -66,6 +66,8 @@ class Library:
                 "CREATE TABLE IF NOT EXISTS assets (sha256 TEXT, kind TEXT, path TEXT PRIMARY KEY, project TEXT,"
                 " title TEXT, created TEXT, engine TEXT, licence_class TEXT, ai_generated INTEGER)"
             )
+            # what ELI v3 was told of (eli_share.py), each file as it was then
+            self._db.execute("CREATE TABLE IF NOT EXISTS told (path TEXT PRIMARY KEY, made TEXT)")
             self._db.commit()
 
     def folder(self, kind: str, project: str = "") -> Path:
@@ -132,6 +134,22 @@ class Library:
         with self._lock:
             rows = self._db.execute(query, args).fetchall()
         return [Asset(r[0], r[1], Path(r[2]), r[3], r[4], r[5], r[6], r[7], bool(r[8])) for r in rows]
+
+    def untold(self) -> list[Asset]:
+        """What ELI v3 has not been told of, oldest first."""
+        with self._lock:
+            rows = self._db.execute("SELECT a.* FROM assets a LEFT JOIN told t ON t.path = a.path AND t.made = a.created"
+                                    " WHERE t.path IS NULL ORDER BY a.created, a.rowid").fetchall()
+        return [Asset(r[0], r[1], Path(r[2]), r[3], r[4], r[5], r[6], r[7], bool(r[8])) for r in rows]
+
+    def was_told(self, path: Path, made: str) -> bool:
+        with self._lock:
+            return self._db.execute("SELECT 1 FROM told WHERE path = ? AND made = ?", (str(path), made)).fetchone() is not None
+
+    def told(self, files: list[tuple[Path, str]]) -> None:
+        with self._lock:
+            self._db.executemany("INSERT OR REPLACE INTO told VALUES (?,?)", [(str(p), made) for p, made in files])
+            self._db.commit()
 
     def projects(self) -> list[str]:
         """Every project something was made for, most recently used first."""

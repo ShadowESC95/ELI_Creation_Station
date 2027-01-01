@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: scripts/fetch_eli_sdk.py @ 174349b38e. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: scripts/fetch_eli_sdk.py @ 39a86ae937. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """Where the eli-sdk wheel comes from: it is on GitHub, not on the Python Package Index.
 
     python scripts/fetch_eli_sdk.py --address   print its address with its SHA-256, which

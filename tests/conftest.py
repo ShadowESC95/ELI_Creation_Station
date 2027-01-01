@@ -66,7 +66,8 @@ class EliV3Server:
         from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
         heard: list[dict] = []
-        gets = {"/api": {"product": "eli_v3"}, "/v1/models": {"data": [{"id": "eli-local"}]}}
+        gets = {"/api": {"product": "eli_v3"}, "/v1/models": {"data": [{"id": "eli-local"}]},
+                "/v1/bundles/creation/shared?limit=1": {"ok": True, "dated": True, "records": []}}
 
         class Answers(BaseHTTPRequestHandler):
             def log_message(self, *args):
@@ -87,7 +88,7 @@ class EliV3Server:
                 heard.append({"path": self.path, **json.loads(self.rfile.read(int(self.headers["Content-Length"])))})
                 self._send({"ok": True, "id": len(heard)})
 
-        self.heard = heard
+        self.heard, self.gets = heard, gets
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), Answers)
         self.port = self._server.server_address[1]
         threading.Thread(target=self._server.serve_forever, daemon=True).start()

@@ -679,10 +679,6 @@ class BrandPanel(QWidget):
         self.saved.emit()
         from eli_creation import eli_share
 
-        brand = self.brand()
-        project = self.shell.project_name() or "Studio"
-        eli_share.preference(self.shell.studio, f"brand:{project.lower()}", f"Brand kit: {brand.name or project}",
-                             f"Voice: {brand.voice or '-'}. Colours: {', '.join(brand.colours)}. Hashtags: "
-                             f"{' '.join(brand.hashtags) or '-'}. Website: {brand.website or '-'}.")
+        eli_share.later(self.shell.studio)
         self.shell.toast("The brand kit is saved", "good")
 

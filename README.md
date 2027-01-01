@@ -41,7 +41,8 @@ let go of when idle, with the means to let go of any of them at once.
 **What ELI v3 learns from here.** Creation Station runs on its own. When ELI v3 runs on the same
 machine, it tells ELI v3 what you make (what, in which studio, for which project) and keeps your
 brand kits there, in a database of Creation Station's own inside ELI v3, so ELI knows them wherever
-you talk to it ("what did I make yesterday?"). Settings → ELI turns it off; ELI v3 can forget any of
+you talk to it ("what did I make yesterday?"). What you make while ELI v3 is closed is told when both are next
+open, under the day you made it. Settings → ELI turns it off, and what you make while it is off is never told; ELI v3 can forget any of
 it. Nothing leaves the machine.
 
 **ELI beside the studios.** With your permission ELI follows the project you are working on (its folder,

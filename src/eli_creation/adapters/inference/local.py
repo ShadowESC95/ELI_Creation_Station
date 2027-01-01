@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/adapters/inference/local.py @ 174349b38e. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/adapters/inference/local.py @ 39a86ae937. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """Inference adapters for standalone use.
 
 ``NullInference`` is the no-model mode: every step that can run without a model still runs, and

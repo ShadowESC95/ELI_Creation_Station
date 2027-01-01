@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Reused from ELI_Legal: scripts/fetch_gpu_pack.py @ 174349b38e. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: scripts/fetch_gpu_pack.py @ 39a86ae937. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """llama.cpp for Python as ELI Creation Station is built, tested and installed with it.
 
 It is the engine ELI v3 uses: one file for each kind of computer, which runs on any processor of

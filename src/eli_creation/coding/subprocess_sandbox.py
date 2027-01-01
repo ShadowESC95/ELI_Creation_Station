@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/plugins/subprocess_sandbox.py @ 12952f6ae9. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/plugins/subprocess_sandbox.py @ 7adcae2eab. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Containment for child processes (MCP servers), which netguard cannot reach.
 
 On Linux, bubblewrap (unprivileged, as Flatpak uses):

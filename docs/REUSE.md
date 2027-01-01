@@ -10,46 +10,46 @@ From **ELI_Legal**, copy.
 
 | Here | From |
 |---|---|
-| `src/eli_creation/adapters/__init__.py` | `src/eli_legal/adapters/__init__.py` @ 174349b38e |
-| `src/eli_creation/adapters/inference/__init__.py` | `src/eli_legal/adapters/inference/__init__.py` @ 174349b38e |
-| `src/eli_creation/adapters/inference/hardware.py` | `src/eli_legal/adapters/inference/hardware.py` @ 174349b38e |
-| `src/eli_creation/adapters/inference/fit.py` | `src/eli_legal/adapters/inference/fit.py` @ 174349b38e |
-| `src/eli_creation/adapters/inference/gguf_sizes.py` | `src/eli_legal/adapters/inference/gguf_sizes.py` @ 174349b38e |
-| `src/eli_creation/adapters/inference/card_check.py` | `src/eli_legal/adapters/inference/card_check.py` @ 174349b38e |
-| `src/eli_creation/adapters/inference/gpu_runtime.py` | `src/eli_legal/adapters/inference/gpu_runtime.py` @ 174349b38e |
-| `src/eli_creation/adapters/inference/load_diagnostics.py` | `src/eli_legal/adapters/inference/load_diagnostics.py` @ 174349b38e |
-| `src/eli_creation/adapters/inference/moe_offload.py` | `src/eli_legal/adapters/inference/moe_offload.py` @ 174349b38e |
-| `src/eli_creation/adapters/inference/embedding.py` | `src/eli_legal/adapters/inference/embedding.py` @ 174349b38e |
-| `src/eli_creation/adapters/inference/embedding_null.py` | `src/eli_legal/adapters/inference/embedding_null.py` @ 174349b38e |
-| `src/eli_creation/adapters/eli_v3/__init__.py` | `src/eli_legal/adapters/eli_v3/__init__.py` @ 174349b38e |
-| `src/eli_creation/adapters/eli_v3/network.py` | `src/eli_legal/adapters/eli_v3/network.py` @ 174349b38e |
-| `src/eli_creation/adapters/local/__init__.py` | `src/eli_legal/adapters/local/__init__.py` @ 174349b38e |
-| `src/eli_creation/adapters/local/network.py` | `src/eli_legal/adapters/local/network.py` @ 174349b38e |
-| `src/eli_creation/adapters/local/ocr.py` | `src/eli_legal/adapters/local/ocr.py` @ 174349b38e |
-| `src/eli_creation/adapters/local/hmac_audit.py` | `src/eli_legal/adapters/local/hmac_audit.py` @ 174349b38e |
-| `src/eli_creation/persistence/__init__.py` | `src/eli_legal/persistence/__init__.py` @ 174349b38e |
-| `src/eli_creation/persistence/connect.py` | `src/eli_legal/persistence/connect.py` @ 174349b38e |
-| `src/eli_creation/security/__init__.py` | `src/eli_legal/security/__init__.py` @ 174349b38e |
-| `src/eli_creation/security/files.py` | `src/eli_legal/security/files.py` @ 174349b38e |
-| `src/eli_creation/security/authn.py` | `src/eli_legal/security/authn.py` @ 174349b38e |
-| `src/eli_creation/security/hard_offline.py` | `src/eli_legal/security/hard_offline.py` @ 174349b38e |
-| `src/eli_creation/domain/__init__.py` | `src/eli_legal/domain/__init__.py` @ 174349b38e |
-| `src/eli_creation/domain/errors.py` | `src/eli_legal/domain/errors.py` @ 174349b38e |
-| `src/eli_creation/ports/__init__.py` | `src/eli_legal/ports/__init__.py` @ 174349b38e |
-| `src/eli_creation/ports/network.py` | `src/eli_legal/ports/network.py` @ 174349b38e |
-| `src/eli_creation/ports/inference.py` | `src/eli_legal/ports/inference.py` @ 174349b38e |
-| `src/eli_creation/ports/embedding.py` | `src/eli_legal/ports/embedding.py` @ 174349b38e |
-| `src/eli_creation/paths.py` | `src/eli_legal/paths.py` @ 174349b38e |
-| `src/eli_creation/system_libraries.py` | `src/eli_legal/system_libraries.py` @ 174349b38e |
-| `src/eli_creation/gui/theme.py` | `src/eli_legal/gui/theme.py` @ 174349b38e |
-| `src/eli_creation/gui/zoom.py` | `src/eli_legal/gui/zoom.py` @ 174349b38e |
-| `src/eli_creation/gui/widgets.py` | `src/eli_legal/gui/widgets.py` @ 174349b38e |
-| `packaging/linux/check_bundle.py` (+1 patch) | `packaging/linux/check_bundle.py` @ 174349b38e |
-| `scripts/fetch_eli_sdk.py` | `scripts/fetch_eli_sdk.py` @ 174349b38e |
-| `src/eli_creation/security/supply_chain.py` (+1 patch) | `src/eli_legal/security/supply_chain.py` @ 174349b38e |
-| `scripts/fetch_gpu_pack.py` | `scripts/fetch_gpu_pack.py` @ 174349b38e |
-| `packaging/gpu_packs.json` | `packaging/gpu_packs.json` @ 174349b38e |
-| `packaging/windows/wizard_images.py` | `packaging/windows/wizard_images.py` @ 174349b38e |
+| `src/eli_creation/adapters/__init__.py` | `src/eli_legal/adapters/__init__.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/inference/__init__.py` | `src/eli_legal/adapters/inference/__init__.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/inference/hardware.py` | `src/eli_legal/adapters/inference/hardware.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/inference/fit.py` | `src/eli_legal/adapters/inference/fit.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/inference/gguf_sizes.py` | `src/eli_legal/adapters/inference/gguf_sizes.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/inference/card_check.py` | `src/eli_legal/adapters/inference/card_check.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/inference/gpu_runtime.py` | `src/eli_legal/adapters/inference/gpu_runtime.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/inference/load_diagnostics.py` | `src/eli_legal/adapters/inference/load_diagnostics.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/inference/moe_offload.py` | `src/eli_legal/adapters/inference/moe_offload.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/inference/embedding.py` | `src/eli_legal/adapters/inference/embedding.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/inference/embedding_null.py` | `src/eli_legal/adapters/inference/embedding_null.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/eli_v3/__init__.py` | `src/eli_legal/adapters/eli_v3/__init__.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/eli_v3/network.py` | `src/eli_legal/adapters/eli_v3/network.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/local/__init__.py` | `src/eli_legal/adapters/local/__init__.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/local/network.py` | `src/eli_legal/adapters/local/network.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/local/ocr.py` | `src/eli_legal/adapters/local/ocr.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/local/hmac_audit.py` | `src/eli_legal/adapters/local/hmac_audit.py` @ 39a86ae937 |
+| `src/eli_creation/persistence/__init__.py` | `src/eli_legal/persistence/__init__.py` @ 39a86ae937 |
+| `src/eli_creation/persistence/connect.py` | `src/eli_legal/persistence/connect.py` @ 39a86ae937 |
+| `src/eli_creation/security/__init__.py` | `src/eli_legal/security/__init__.py` @ 39a86ae937 |
+| `src/eli_creation/security/files.py` | `src/eli_legal/security/files.py` @ 39a86ae937 |
+| `src/eli_creation/security/authn.py` | `src/eli_legal/security/authn.py` @ 39a86ae937 |
+| `src/eli_creation/security/hard_offline.py` | `src/eli_legal/security/hard_offline.py` @ 39a86ae937 |
+| `src/eli_creation/domain/__init__.py` | `src/eli_legal/domain/__init__.py` @ 39a86ae937 |
+| `src/eli_creation/domain/errors.py` | `src/eli_legal/domain/errors.py` @ 39a86ae937 |
+| `src/eli_creation/ports/__init__.py` | `src/eli_legal/ports/__init__.py` @ 39a86ae937 |
+| `src/eli_creation/ports/network.py` | `src/eli_legal/ports/network.py` @ 39a86ae937 |
+| `src/eli_creation/ports/inference.py` | `src/eli_legal/ports/inference.py` @ 39a86ae937 |
+| `src/eli_creation/ports/embedding.py` | `src/eli_legal/ports/embedding.py` @ 39a86ae937 |
+| `src/eli_creation/paths.py` | `src/eli_legal/paths.py` @ 39a86ae937 |
+| `src/eli_creation/system_libraries.py` | `src/eli_legal/system_libraries.py` @ 39a86ae937 |
+| `src/eli_creation/gui/theme.py` | `src/eli_legal/gui/theme.py` @ 39a86ae937 |
+| `src/eli_creation/gui/zoom.py` | `src/eli_legal/gui/zoom.py` @ 39a86ae937 |
+| `src/eli_creation/gui/widgets.py` | `src/eli_legal/gui/widgets.py` @ 39a86ae937 |
+| `packaging/linux/check_bundle.py` (+1 patch) | `packaging/linux/check_bundle.py` @ 39a86ae937 |
+| `scripts/fetch_eli_sdk.py` | `scripts/fetch_eli_sdk.py` @ 39a86ae937 |
+| `src/eli_creation/security/supply_chain.py` (+1 patch) | `src/eli_legal/security/supply_chain.py` @ 39a86ae937 |
+| `scripts/fetch_gpu_pack.py` | `scripts/fetch_gpu_pack.py` @ 39a86ae937 |
+| `packaging/gpu_packs.json` | `packaging/gpu_packs.json` @ 39a86ae937 |
+| `packaging/windows/wizard_images.py` | `packaging/windows/wizard_images.py` @ 39a86ae937 |
 
 ## Inference with a temperature: creative work needs variety, where legal work is held at 0. The default stays 0, so the change can go back into ELI Legal unchanged in behaviour.
 
@@ -57,10 +57,10 @@ From **ELI_Legal**, copy.
 
 | Here | From |
 |---|---|
-| `src/eli_creation/adapters/inference/gguf.py` (+3 patches) | `src/eli_legal/adapters/inference/gguf.py` @ 174349b38e |
-| `src/eli_creation/adapters/inference/local.py` (+2 patches) | `src/eli_legal/adapters/inference/local.py` @ 174349b38e |
-| `src/eli_creation/adapters/eli_v3/inference.py` (+2 patches) | `src/eli_legal/adapters/eli_v3/inference.py` @ 174349b38e |
-| `src/eli_creation/adapters/eli_v3/compat.py` (+2 patches) | `src/eli_legal/adapters/eli_v3/compat.py` @ 174349b38e |
+| `src/eli_creation/adapters/inference/gguf.py` (+3 patches) | `src/eli_legal/adapters/inference/gguf.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/inference/local.py` (+2 patches) | `src/eli_legal/adapters/inference/local.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/eli_v3/inference.py` (+2 patches) | `src/eli_legal/adapters/eli_v3/inference.py` @ 39a86ae937 |
+| `src/eli_creation/adapters/eli_v3/compat.py` (+2 patches) | `src/eli_legal/adapters/eli_v3/compat.py` @ 39a86ae937 |
 
 ## Images: ELI v3's image engine (procedural renderer, diffusion backend, prompt compiler, quality scoring, visual memory, plots)
 
@@ -68,21 +68,21 @@ From **ELI_v3.0**, copy.
 
 | Here | From |
 |---|---|
-| `src/eli_creation/engines/image_engine/__init__.py` | `eli/tools/image_engine/image_engine/__init__.py` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/contracts.py` | `eli/tools/image_engine/image_engine/contracts.py` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/memory.py` | `eli/tools/image_engine/image_engine/memory.py` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/plotting.py` | `eli/tools/image_engine/image_engine/plotting.py` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/project_analyzer.py` | `eli/tools/image_engine/image_engine/project_analyzer.py` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/prompt_compiler.py` | `eli/tools/image_engine/image_engine/prompt_compiler.py` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/quality.py` | `eli/tools/image_engine/image_engine/quality.py` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/service.py` | `eli/tools/image_engine/image_engine/service.py` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/visual_core.py` | `eli/tools/image_engine/image_engine/visual_core.py` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/presets/chart_dark.json` | `eli/tools/image_engine/presets/chart_dark.json` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/presets/cinematic_dark.json` | `eli/tools/image_engine/presets/cinematic_dark.json` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/presets/fantasy_island.json` | `eli/tools/image_engine/presets/fantasy_island.json` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/presets/mythic_os.json` | `eli/tools/image_engine/presets/mythic_os.json` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/presets/neon_poster.json` | `eli/tools/image_engine/presets/neon_poster.json` @ 12952f6ae9 |
-| `src/eli_creation/engines/image_engine/presets/product_luxury.json` | `eli/tools/image_engine/presets/product_luxury.json` @ 12952f6ae9 |
+| `src/eli_creation/engines/image_engine/__init__.py` | `eli/tools/image_engine/image_engine/__init__.py` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/contracts.py` | `eli/tools/image_engine/image_engine/contracts.py` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/memory.py` | `eli/tools/image_engine/image_engine/memory.py` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/plotting.py` | `eli/tools/image_engine/image_engine/plotting.py` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/project_analyzer.py` | `eli/tools/image_engine/image_engine/project_analyzer.py` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/prompt_compiler.py` | `eli/tools/image_engine/image_engine/prompt_compiler.py` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/quality.py` | `eli/tools/image_engine/image_engine/quality.py` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/service.py` | `eli/tools/image_engine/image_engine/service.py` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/visual_core.py` | `eli/tools/image_engine/image_engine/visual_core.py` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/presets/chart_dark.json` | `eli/tools/image_engine/presets/chart_dark.json` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/presets/cinematic_dark.json` | `eli/tools/image_engine/presets/cinematic_dark.json` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/presets/fantasy_island.json` | `eli/tools/image_engine/presets/fantasy_island.json` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/presets/mythic_os.json` | `eli/tools/image_engine/presets/mythic_os.json` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/presets/neon_poster.json` | `eli/tools/image_engine/presets/neon_poster.json` @ 7adcae2eab |
+| `src/eli_creation/engines/image_engine/presets/product_luxury.json` | `eli/tools/image_engine/presets/product_luxury.json` @ 7adcae2eab |
 
 ## Coding: ELI v3's coding agent (plan, implement, run, verify, repair; bug memory). Its model calls are an injected generate function, so it runs on Creation Station's main model.
 
@@ -90,19 +90,19 @@ From **ELI_v3.0**, copy.
 
 | Here | From |
 |---|---|
-| `src/eli_creation/coding/__init__.py` | `eli/coding/__init__.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/agent.py` (+6 patches) | `eli/coding/agent.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/watch.py` | `eli/coding/watch.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/budget.py` | `eli/coding/budget.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/bug_memory.py` (+1 patch) | `eli/coding/bug_memory.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/cost.py` | `eli/coding/cost.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/plan_graph.py` | `eli/coding/plan_graph.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/planner.py` | `eli/coding/planner.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/sandbox.py` (+2 patches) | `eli/coding/sandbox.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/subprocess_sandbox.py` (+3 patches) | `eli/plugins/subprocess_sandbox.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/search.py` | `eli/coding/search.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/verification.py` | `eli/coding/verification.py` @ 12952f6ae9 |
-| `src/eli_creation/coding/dag.py` | `eli/core/dag.py` @ 12952f6ae9 |
+| `src/eli_creation/coding/__init__.py` | `eli/coding/__init__.py` @ 7adcae2eab |
+| `src/eli_creation/coding/agent.py` (+6 patches) | `eli/coding/agent.py` @ 7adcae2eab |
+| `src/eli_creation/coding/watch.py` | `eli/coding/watch.py` @ 7adcae2eab |
+| `src/eli_creation/coding/budget.py` | `eli/coding/budget.py` @ 7adcae2eab |
+| `src/eli_creation/coding/bug_memory.py` (+1 patch) | `eli/coding/bug_memory.py` @ 7adcae2eab |
+| `src/eli_creation/coding/cost.py` | `eli/coding/cost.py` @ 7adcae2eab |
+| `src/eli_creation/coding/plan_graph.py` | `eli/coding/plan_graph.py` @ 7adcae2eab |
+| `src/eli_creation/coding/planner.py` | `eli/coding/planner.py` @ 7adcae2eab |
+| `src/eli_creation/coding/sandbox.py` (+2 patches) | `eli/coding/sandbox.py` @ 7adcae2eab |
+| `src/eli_creation/coding/subprocess_sandbox.py` (+3 patches) | `eli/plugins/subprocess_sandbox.py` @ 7adcae2eab |
+| `src/eli_creation/coding/search.py` | `eli/coding/search.py` @ 7adcae2eab |
+| `src/eli_creation/coding/verification.py` | `eli/coding/verification.py` @ 7adcae2eab |
+| `src/eli_creation/coding/dag.py` | `eli/core/dag.py` @ 7adcae2eab |
 
 ## ELI in the studio: reading the screen (vision model and OCR together), standalone
 
@@ -110,8 +110,8 @@ From **ELI_v3.0**, copy.
 
 | Here | From |
 |---|---|
-| `src/eli_creation/companion/screen_analysis.py` | `eli/perception/screen_analysis.py` @ 12952f6ae9 |
-| `src/eli_creation/adapters/inference/chat_template.py` (+1 patch) | `eli/cognition/chat_template.py` @ 12952f6ae9 |
+| `src/eli_creation/companion/screen_analysis.py` | `eli/perception/screen_analysis.py` @ 7adcae2eab |
+| `src/eli_creation/adapters/inference/chat_template.py` (+1 patch) | `eli/cognition/chat_template.py` @ 7adcae2eab |
 
 ## Written once from the original, then edited for Creation Station
 
@@ -121,29 +121,29 @@ From **ELI_Legal**, adapted.
 |---|---|
 | `src/eli_creation/licensing.py` | `src/eli_legal/licensing.py` @ 2abede02bc |
 | `src/eli_creation/bundle.py` | `src/eli_legal/bundle.py` @ 2abede02bc |
-| `src/eli_creation/gui/licence_dialog.py` | `src/eli_legal/gui/licence_dialog.py` @ 174349b38e |
+| `src/eli_creation/gui/licence_dialog.py` | `src/eli_legal/gui/licence_dialog.py` @ 39a86ae937 |
 | `packaging/pyinstaller/eli_creation.spec` | `packaging/pyinstaller/eli_legal.spec` @ 2abede02bc |
-| `packaging/pyinstaller/entry_cli.py` | `packaging/pyinstaller/entry_cli.py` @ 174349b38e |
-| `packaging/pyinstaller/entry_gui.py` | `packaging/pyinstaller/entry_gui.py` @ 174349b38e |
-| `packaging/linux/build.sh` | `packaging/linux/build.sh` @ 174349b38e |
-| `packaging/linux/AppRun` | `packaging/linux/AppRun` @ 174349b38e |
-| `packaging/linux/installer_header.sh` | `packaging/linux/installer_header.sh` @ 174349b38e |
-| `packaging/linux/window_smoke.sh` | `packaging/linux/window_smoke.sh` @ 174349b38e |
-| `packaging/linux/creation.eli.desktop.appdata.xml` | `packaging/linux/legal.eli.desktop.appdata.xml` @ 174349b38e |
-| `packaging/eli-creation.desktop` | `packaging/eli-legal.desktop` @ 174349b38e |
+| `packaging/pyinstaller/entry_cli.py` | `packaging/pyinstaller/entry_cli.py` @ 39a86ae937 |
+| `packaging/pyinstaller/entry_gui.py` | `packaging/pyinstaller/entry_gui.py` @ 39a86ae937 |
+| `packaging/linux/build.sh` | `packaging/linux/build.sh` @ 39a86ae937 |
+| `packaging/linux/AppRun` | `packaging/linux/AppRun` @ 39a86ae937 |
+| `packaging/linux/installer_header.sh` | `packaging/linux/installer_header.sh` @ 39a86ae937 |
+| `packaging/linux/window_smoke.sh` | `packaging/linux/window_smoke.sh` @ 39a86ae937 |
+| `packaging/linux/creation.eli.desktop.appdata.xml` | `packaging/linux/legal.eli.desktop.appdata.xml` @ 39a86ae937 |
+| `packaging/eli-creation.desktop` | `packaging/eli-legal.desktop` @ 39a86ae937 |
 | `packaging/macos/build.sh` | `packaging/macos/build.sh` @ 2abede02bc |
 | `packaging/windows/build.ps1` | `packaging/windows/build.ps1` @ 2abede02bc |
 | `packaging/windows/eli_creation.iss` | `packaging/windows/eli_legal.iss` @ 2abede02bc |
 | `packaging/INSTALL_NOTICE.txt` | `packaging/INSTALL_NOTICE.txt` @ 174349b38e |
 | `packaging/release_notes.md` | `packaging/release_notes.md` @ 2abede02bc |
-| `packaging/audit_exceptions.txt` | `packaging/audit_exceptions.txt` @ 174349b38e |
+| `packaging/audit_exceptions.txt` | `packaging/audit_exceptions.txt` @ 39a86ae937 |
 | `packaging/README.md` | `packaging/README.md` @ 2abede02bc |
 | `scripts/third_party_notices.py` | `scripts/third_party_notices.py` @ 64e51a61ac |
 | `install.sh` | `install.sh` @ 2abede02bc |
 | `install.ps1` | `install.ps1` @ 2abede02bc |
 | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` @ 2abede02bc |
 | `.github/workflows/release.yml` | `.github/workflows/release.yml` @ 2abede02bc |
-| `SECURITY.md` | `SECURITY.md` @ 174349b38e |
+| `SECURITY.md` | `SECURITY.md` @ 39a86ae937 |
 
 ## Attention: what needs the person, ranked by how much it matters
 
@@ -159,7 +159,7 @@ From **ELI_VR**, adapted.
 
 | Here | From |
 |---|---|
-| `scripts/check_release.py` | `tools/make_release.py` @ b4d9d88ad3 |
+| `scripts/check_release.py` | `tools/make_release.py` @ 1b5e389dc2 |
 
 ## Written for Creation Station
 

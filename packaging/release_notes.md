@@ -7,6 +7,8 @@ ELI Creation Station: platform content, images, video, games and code, made on t
 
 **The Coding studio works on its own,** with no ELI v3 on the computer. On a Mac, ELI says so when macOS keeps the windows out of what it may see of the screen.
 
+**ELI v3 knows what you made while it was closed.** It is told when both are next open, under the day you made it, and so are the projects from before ELI v3 was installed. Your library is brought up to date by itself. Settings → ELI turns it off.
+
 ## Which file
 
 | Your system | Download |

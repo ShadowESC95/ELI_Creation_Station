@@ -78,13 +78,13 @@ class Studio:
 
     # ── models ────────────────────────────────────────────────────────────
     def _tell_eli(self, job: Any) -> None:
-        """When ELI v3 runs on this machine, tell it what was made (once a job; eli_share.py)."""
+        """A job ended: ELI v3, when it runs on this machine, is told what was made (eli_share.py)."""
         if not job.finished or job.id in self._told_eli:
             return
         self._told_eli.add(job.id)
         from eli_creation import eli_share
 
-        eli_share.work(self, job)
+        eli_share.later(self)
 
     def model_dir(self, spec: ModelSpec) -> Path:
         return folders.model_dir(self.layout.models, spec.id, spec.tasks[0] if spec.tasks else "other")
@@ -103,8 +103,9 @@ class Studio:
         computer's own is used again once ELI v3 has closed. Only where the person left the choice to
         the program (Settings: automatic), and never in the middle of an answer. True when the main
         model changed. Asks the network, so never on the window's thread."""
-        from eli_creation import eli_link
+        from eli_creation import eli_link, eli_share
 
+        eli_share.catch_up(self)  # what was made while ELI v3 was closed
         if self.hosted or self.settings.main_model_source != "auto" or self.main.in_use:
             return False
         if (eli_link.find() is not None) == (self.main.via == "eli_v3_server"):

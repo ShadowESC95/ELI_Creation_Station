@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/tools/image_engine/image_engine/visual_core.py @ 12952f6ae9. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/tools/image_engine/image_engine/visual_core.py @ 7adcae2eab. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 
 from __future__ import annotations
 
@@ -1126,7 +1126,8 @@ class DiffusionBackend:
         self.guidance = float(guidance)
 
         if device == "auto":
-            device = "cuda" if torch.cuda.is_available() else "cpu"
+            device = ("cuda" if torch.cuda.is_available() else
+                      "mps" if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available() else "cpu")   # a Mac's card
         self.device = device
         dtype = torch.float16 if device == "cuda" else torch.float32
 
@@ -1155,7 +1156,7 @@ class DiffusionBackend:
         return factor * (2 if packs else 1)
 
     def generate(self, spec: SceneSpec) -> Image.Image:
-        generator = self.torch.Generator(device=self.device).manual_seed(spec.seed)
+        generator = self.torch.Generator(device="cpu" if self.device == "mps" else self.device).manual_seed(spec.seed)
         prompt = f"{spec.prompt}, {spec.style} style, professional composition, rich lighting, coherent detail"
         m = self.size_multiple()
         width, height = max(m, spec.width // m * m), max(m, spec.height // m * m)
