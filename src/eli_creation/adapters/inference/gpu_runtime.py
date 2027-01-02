@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/adapters/inference/gpu_runtime.py @ 80ddacc8f9. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/adapters/inference/gpu_runtime.py @ b38844ac42. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """A llama.cpp that can use the graphics card.
 
 The llama.cpp inside ELI Creation Station is the one ELI v3 uses: one build for each kind of computer, which

@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/agent.py @ 8128fcf8c3. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/agent.py @ dccbb60052. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """The coding agent. solve(task) plans, writes a first implementation, writes tests for it, then searches for a
 better one (every candidate is run, failures are looked up in the bug memory and fixes recorded), and returns the best
 verified candidate with how it was found. It reaches the model through `generate`, ELI's local inference broker
@@ -84,17 +84,16 @@ class CodeAgent:
             deadline if deadline is not None else DEFAULT_SOLVE_BUDGET_S, label="solve")
         if use_dag is None:
             use_dag = os.environ.get("ELI_CODING_DAG", "1").strip().lower() not in ("0", "false", "no", "off")
+        dag_cr = None
         if use_dag and language == "python":
             dag_cr = self._try_dag_solve(task, use_tests=use_tests, run_timeout=run_timeout,
                                          target_score=target_score, deadline=deadline)
-            if dag_cr is not None and dag_cr.code.strip() and (dag_cr.solved or dag_cr.score >= 0.5):
-                return dag_cr
-            if dag_cr is not None and deadline.expired():
+            if dag_cr is not None and (dag_cr.solved or deadline.expired()):
                 return dag_cr
         return self._solve_single(task, language=language, use_tests=use_tests, beam=beam,
                                    max_iterations=max_iterations, run_timeout=run_timeout,
                                    target_score=target_score, deadline=deadline,
-                                   target_file=target_file)
+                                   target_file=target_file, joined=dag_cr)
 
     def _try_dag_solve(self, task: str, *, use_tests: bool, run_timeout: float,
                        target_score: float,
@@ -136,13 +135,17 @@ class CodeAgent:
                       beam: Optional[int] = None, max_iterations: Optional[int] = None,
                       run_timeout: float = 20.0, target_score: float = 0.95,
                       deadline: Optional[Deadline] = None,
-                      target_file: "str | os.PathLike | None" = None) -> CodeResult:
+                      target_file: "str | os.PathLike | None" = None,
+                      joined: Optional[CodeResult] = None) -> CodeResult:
+        """`joined`: the parts put together, short of the target: the search starts from it, under its tests."""
         beam = beam if beam is not None else _env_int("ELI_CODING_BEAM", 3)
         max_iterations = (max_iterations if max_iterations is not None
                           else _env_int("ELI_CODING_MAX_ITERS", 6))
         deadline = Deadline.coerce(deadline, label="solve_single")
 
         def _aborted(at: str) -> CodeResult:
+            if joined:
+                return joined
             return CodeResult(False, False, "", language, 0.0, {}, "", {}, None,
                               f"halted at {at}: {why_stopped()}")
 
@@ -155,11 +158,11 @@ class CodeAgent:
 
         if deadline.check("seed"):
             return _aborted("seed")
-        seed_code = implement(task, plan, self.generate, language=language,
-                              context=ctx, temperature=0.2)
+        seed_code = joined.code if joined else implement(
+            task, plan, self.generate, language=language, context=ctx, temperature=0.2)
 
-        tests = ""
-        if use_tests and language == "python" and seed_code.strip() and not deadline.check("tests"):
+        tests = joined.tests if joined else ""
+        if use_tests and not tests and language == "python" and seed_code.strip() and not deadline.check("tests"):
             stage("Writing tests for it")
             tests = synthesize_tests(task, seed_code, self.generate)
 
@@ -167,7 +170,7 @@ class CodeAgent:
             task, self.generate, plan=plan, language=language, tests=tests or None,
             beam=beam, max_iterations=max_iterations, target_score=target_score,
             run_timeout=run_timeout, bug_memory=self.bug_memory, context=ctx,
-            deadline=deadline,
+            deadline=deadline, start=(seed_code,),
         )
         best = result.best
         solved = result.solved

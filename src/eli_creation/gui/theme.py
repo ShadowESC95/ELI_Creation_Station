@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/gui/theme.py @ 80ddacc8f9. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/gui/theme.py @ b38844ac42. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 """Look and feel shared with the ELI desktop applications: ELI's own design (ELI v3's interface,
 ELI Creation Station): a near-black ground with a faint cyan grid, glass panels edged with cyan
 hairlines, ELI's cyan-to-magenta for what matters most, and calm colours for each state."""

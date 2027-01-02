@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/coding/search.py @ 8128fcf8c3. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/coding/search.py @ dccbb60052. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """Tree/beam search over candidate solutions with UCB-style exploration.
 
 Not single-shot: ELI generates a diverse beam of root candidates, verifies each
@@ -16,7 +16,7 @@ import difflib
 import math
 import time
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Sequence
 
 from eli_creation.coding.budget import Deadline
 from eli_creation.coding.planner import Plan, implement
@@ -106,7 +106,9 @@ def tree_search(
     no_improve_patience: int = 3,
     bug_memory: Optional[BugMemory] = None,
     context: str = "",
+    start: Sequence[str] = (),
 ) -> SearchResult:
+    """`start`: code already written for the task, tried first, each in place of a new root."""
     t0 = time.time()
     deadline = deadline if deadline is not None else Deadline(time_budget_s, label="tree_search")
     nodes: List[Candidate] = []
@@ -130,11 +132,13 @@ def tree_search(
             except Exception as exc:
                 log.debug(f"[SEARCH] record_fix failed: {exc}")
 
-    for i in range(max(1, beam)):
-        if deadline.check(f"root#{i}"):
+    start = [c for c in start if (c or "").strip()]
+    for i in range(max(1, beam, len(start))):
+        if i >= len(start) and deadline.check(f"root#{i}"):
             break
         temp = round(0.15 + 0.25 * i, 2)
-        code = implement(task, plan, generate, language=language, context=context, temperature=temp)
+        code = start[i] if i < len(start) else implement(
+            task, plan, generate, language=language, context=context, temperature=temp)
         cand = Candidate(code=code, language=language, origin="implementer")
         verify_candidate(cand, tests=tests, run_timeout=run_timeout)
         _augment_with_memory(cand, bug_memory)

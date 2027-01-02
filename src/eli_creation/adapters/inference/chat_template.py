@@ -1,4 +1,4 @@
-# Reused from ELI_v3.0: eli/cognition/chat_template.py @ 8128fcf8c3. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
+# Reused from ELI_v3.0: eli/cognition/chat_template.py @ dccbb60052. Do not edit here: change it in ELI_v3.0 and run scripts/sync_reused.py.
 """A model's own chat format, rendered from the template stored in its GGUF file.
 
 Every GGUF chat model carries its prompt format as a Jinja template (`tokenizer.chat_template`); the

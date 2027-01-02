@@ -1,4 +1,4 @@
-# Reused from ELI_Legal: src/eli_legal/ports/network.py @ 80ddacc8f9. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
+# Reused from ELI_Legal: src/eli_legal/ports/network.py @ b38844ac42. Do not edit here: change it in ELI_Legal and run scripts/sync_reused.py.
 from __future__ import annotations
 
 from contextlib import AbstractContextManager
